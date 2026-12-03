@@ -52,13 +52,15 @@ Existing files are left in place. Check the printed messages and the root
 selected by =--directory= or the saved configuration. See
 [[file:architecture.org::*Storage][Storage]] for scan boundaries.
 
-* Startup or download takes too long
+* Index takes too long or appears stale
 
-Each download operation hashes all files in visible immediate subdirectories of
-the root. A large collection can take minutes; opening the menu or showing help
-does not trigger the scan. There is currently no persistent hash index. Use a
-smaller collection root if appropriate, bearing in mind that files outside that
-root will not be considered for deduplication.
+The first sync hashes every indexed file. Later syncs still enumerate files,
+but hash only new or metadata-changed files. Use =--index-status= to see the
+record count, =--index-sync= to reconcile, or =--index-rebuild= to hash every
+file again. Rebuild if an external change preserved a file's size and timestamp.
+Concurrent operations using the same database wait up to 60 seconds for its
+write lock. See [[file:image-index.org][Image index]] for recovery and database
+location.
 
 * Settings or themes do not take effect
 

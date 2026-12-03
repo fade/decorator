@@ -16,6 +16,7 @@ This is the manual for =decorator=. Start with [[file:introduction.org][Introduc
 
 - [[file:configuration.org][Configuration]] — settings, command-line options, environment, and defaults.
 - [[file:themes.org][Themes]] — interface colors, desktop detection, and CLON help output.
+- [[file:image-index.org][Image index]] — SQLite storage, synchronization, and rebuilding.
 - [[file:architecture.org][Architecture]] — API and download flow, storage, and implementation boundaries.
 
 * Operating and developing

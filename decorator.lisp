@@ -59,17 +59,7 @@
                                      (simple-date-time:from-universal-time (get-universal-time))))
                    (storage-root)))
 
-(defun load-hashes (&optional (root (storage-root)))
-  "Index files in visible immediate subdirectories, including the aggregate pool."
-  (let ((hashes (make-hash-table :test #'equal)))
-    (when (uiop:directory-exists-p root)
-      (dolist (dir (uiop:subdirectories root))
-        (unless (char= #\. (char (car (last (pathname-directory dir))) 0))
-          (dolist (file (uiop:directory-files dir))
-            (setf (gethash (sha1-file file) hashes) file)))))
-    hashes))
-
-(defun download-wallpaper (wallpaper hashes directory)
+(defun download-wallpaper (wallpaper database root directory)
   "Download to a temporary file and retain it only if its content is new."
   (unless (hash-table-p wallpaper) (error "Invalid wallpaper record."))
   (let* ((id (gethash "id" wallpaper)) (url (gethash "path" wallpaper)))
@@ -90,10 +80,10 @@
              (progn
                (funcall *download-request* url temp :if-exists :supersede)
                (let ((hash (sha1-file temp)))
-                 (if (gethash hash hashes)
-                     (format t "Duplicate of ~A~%" (gethash hash hashes))
+                 (if (index-duplicate database root hash)
+                     (format t "Duplicate of ~A~%" (index-duplicate database root hash))
                      (progn (rename-file temp destination)
-                            (setf (gethash hash hashes) destination)
+                            (record-download database root destination hash)
                             (format t "Downloaded ~A~%" destination)
                             destination))))
           (when (probe-file temp) (delete-file temp)))))))

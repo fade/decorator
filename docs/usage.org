@@ -15,7 +15,8 @@ Both use the same settings and download operation. See also:
 
 The menu is line-oriented: enter a number and press Enter. Select =1= to
 request and download a page, =2= to edit settings, =3= to save settings, or
-=4= / =q= to quit. End-of-file also exits. Download errors are printed in the
+=4= / =q= to quit. Options =5=, =6=, and =7= show index status, sync, and
+rebuild the index. End-of-file also exits. Download errors are printed in the
 menu and return control to it.
 
 In configuration, choose a numbered field and enter a value. An empty value
@@ -42,6 +43,19 @@ The directory option sets the collection root; Decorator still places the
 images in a =YYYYMMDD/= subdirectory. Relative directories resolve against the
 current working directory. Changing the root also changes which existing
 subdirectories are scanned for duplicate content.
+
+* Index maintenance
+
+#+begin_src sh
+./decorator --index-status
+./decorator --index-sync
+./decorator --index-rebuild
+./decorator --database /path/to/images.sqlite3 --index-status
+#+end_src
+
+These actions do not contact Wallhaven. The selected collection root and
+database path apply. Rebuild rehashes the collection; see
+[[file:image-index.org][Image index]] for scan scope and recovery.
 
 * Random results and pagination
 

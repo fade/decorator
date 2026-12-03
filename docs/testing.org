@@ -1,28 +1,40 @@
 #+TITLE: Decorator — Testing
 #+OPTIONS: toc:2 num:nil
 
-The ASDF test system exercises Decorator without contacting Wallhaven. See
+The ASDF test system uses [[https://github.com/fade/zebra][Zebra]] and exercises Decorator without
+contacting Wallhaven. See
 also: [[file:installation.org][Installation & Build]],
 [[file:architecture.org][Architecture]], [[file:operations.org][Operations]].
 
 * Offline suite
 
-From the checkout root, with Quicklisp available to SBCL:
+Run the full offline checks from the checkout root:
 
 #+begin_src sh
-sbcl --non-interactive \
-  --eval '(require :asdf)' \
-  --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
-  --eval '(ql:quickload :decorator)' \
-  --eval '(asdf:test-system :decorator)'
+make test           # Zebra plus executable index tests
+make test-unit      # Zebra suite through ASDF
+make test-cli       # build and exercise the executable
+make check          # tests plus Org documentation checks
+make check-docs     # local Org links and source-block pairs
 #+end_src
 
-The suite stubs HTTP requests and image downloads. It checks search query
+The Makefile looks for a sibling =../zebra/= checkout. Override =ZEBRA_DIR=
+if Zebra lives elsewhere, or make Zebra available through the ASDF source
+registry. SBCL, Quicklisp, Zebra's dependencies, and Python 3 are required;
+=SBCL= and =PYTHON= can also be overridden. For direct use in a Lisp image,
+load =:decorator= and call =(asdf:test-system :decorator)= after ensuring
+Zebra is visible to ASDF.
+
+The suite stubs HTTP requests and image downloads and uses a temporary SQLite
+database. It checks search query
 encoding, credentials, paging and seed parameters, empty and malformed
-responses, duplicate handling, settings persistence and validation, interactive
-editing, desktop theme hints, and configured API filters. It uses temporary
-files under =/tmp= and removes its test directories. A passing run prints
-=Decorator offline tests passed.=.
+responses, duplicate handling, SQLite persistence, incremental reconciliation,
+rebuild and rollback, settings persistence and validation, interactive editing,
+desktop theme hints, and configured API filters. It uses temporary files under
+=/tmp= and removes its test directories. Zebra prints individual assertions
+and a summary. A non-passing suite status signals an error to ASDF so
+noninteractive runs fail. Zebra is a test dependency and is not required by the
+executable.
 
 These tests do not prove live Wallhaven availability, actual desktop theme
 integration, or all CLI argument combinations. They do not set the desktop
@@ -34,9 +46,12 @@ wallpaper.
 make
 ./decorator --help
 ./decorator --version
+python3 test/cli-index.py
 printf '4\n' | ./decorator --interactive --config /tmp/decorator-check.json
 #+end_src
 
+The Python executable check uses temporary directories and checks XDG storage,
+reconciliation, rebuild, and SQLite writer coordination. Python 3 is required.
 The scripted menu exits without saving or downloading. A separate temporary
 configuration path prevents an existing personal configuration from influencing
 the menu check. To exercise saving, explicitly choose =3= before =4= and

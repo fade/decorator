@@ -11,7 +11,8 @@ Decorator from a Lisp image, and a first check. See also:
 - SBCL and Quicklisp, with Quicklisp available to the SBCL user initialization.
 - GNU Make and a working C/Lisp build environment for any native dependencies.
 - ASDF-visible dependencies: Dexador, QURI, Yason, Ironclad,
-  =simple-date-time=, and =net.didierverna.clon=. The executable build also
+  =simple-date-time=, =net.didierverna.clon=, and =sqlite= (cl-sqlite).
+  The SQLite shared library must also be available at runtime. The executable build also
   loads =buildapp= through Quicklisp. The local CLON system must be visible to
   ASDF if it is not available through your Quicklisp installation.
 - Network access to Wallhaven for real searches and downloads.
@@ -29,11 +30,12 @@ make
 ./decorator --version
 #+end_src
 
-=make= builds a local =buildapp= if needed, writes a Quicklisp manifest, and
+=make= (or =make build=) builds a local =buildapp= if needed, writes a Quicklisp manifest, and
 produces =./decorator=. The executable is not installed into a system directory;
 run it from the checkout or arrange your own installation. Run =make clean= to
 remove the executable, generated manifest, local =buildapp=, and top-level
-FASLs. This removes generated build products.
+FASLs. This removes generated build products. Use =make help= to list build,
+test, and documentation targets; =make check= runs all offline checks.
 
 * Load from a Lisp image
 
@@ -43,15 +45,18 @@ From the repository root, in a Lisp image with Quicklisp loaded:
 (require :asdf)
 (push (uiop:getcwd) asdf:*central-registry*)
 (ql:quickload :decorator)
+;; If Zebra is not already on the ASDF source path:
+(push (merge-pathnames "SourceCode/lisp/zebra/" (user-homedir-pathname))
+      asdf:*central-registry*)
 (asdf:test-system :decorator)
 #+end_src
 
 If the checkout is already registered with ASDF, the registry modification is
-unnecessary. The tests are offline; see [[file:testing.org][Testing]].
+unnecessary. The tests are offline and require the Zebra test system to be visible to ASDF;
+see [[file:testing.org][Testing]] for the local checkout and complete command.
 
 * First run
 
 Start the menu with =./decorator --interactive=. Choose =2= to inspect or edit
 settings, =3= to save, and =1= when ready to download. Choose =4= or =q= to
-exit. Merely opening the menu does not download files. Downloading scans existing
-files and contacts Wallhaven. See [[file:usage.org][Usage]] for details.
+exit. Merely opening the menu does not download files. Downloading synchronizes the persistent index and contacts Wallhaven. See [[file:usage.org][Usage]] for details.
