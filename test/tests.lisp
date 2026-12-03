@@ -108,6 +108,11 @@
                  (error "forced rollback"))
              (error () nil))
            (decorator::with-index (db database)
-             (check (= 0 (sqlite:execute-single db "SELECT COUNT(*) FROM files")) "failed transaction rolled back")))
+             (check (= 0 (sqlite:execute-single db "SELECT COUNT(*) FROM files")) "failed transaction rolled back"))
+           ;; A file moved before an interrupted transaction is discovered next time.
+           (with-open-file (s image :direction :output :if-exists :supersede) (write-string "recovered" s))
+           (decorator::with-index (db database)
+             (multiple-value-bind (count hashed) (decorator::reconcile-index db root)
+               (check (and (= count 1) (= hashed 1)) "recover unindexed file"))))
       (when (uiop:directory-exists-p dir) (uiop:delete-directory-tree dir :validate t))))
   (format t "Decorator offline tests passed.~%"))
