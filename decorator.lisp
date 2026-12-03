@@ -28,7 +28,7 @@
   (let* ((searchp (and query (plusp (length (string-trim '(#\Space #\Tab #\Newline) query)))))
          (params (append `(("page" . ,(princ-to-string page))
                            ("categories" . ,(if searchp "101" "111"))
-                           ("purity" . ,(if searchp "101" "100"))
+                           ("purity" . ,(if (and searchp key (plusp (length key))) "101" "100"))
                            ("sorting" . ,(if searchp "toplist" "random")))
                          (when searchp `(("q" . ,query) ("atleast" . "1920x1080")
                                          ("topRange" . "1y") ("order" . "desc")

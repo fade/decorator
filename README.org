@@ -18,9 +18,9 @@ showing help; large collections can still take time to index.
 Each API page contains at most 24 wallpapers. Random searches print the seed
 returned by Wallhaven, which can be reused for subsequent pages. Search queries
 use Wallhaven's search syntax and its intended toplist sorting, with general
-and people categories, SFW and NSFW purity, minimum 1920x1080, a one-year
-range, and blue color (0066cc). NSFW requires an API key; use random mode for
-an unauthenticated SFW search. These search filters are currently fixed in the
+and people categories, SFW purity (plus NSFW when a key is supplied), minimum
+1920x1080, a one-year
+range, and blue color (0066cc). NSFW requires an API key; searches without a key are SFW. These search filters are currently fixed in the
 program. The former undocumented =ai_art_filter= is not passed to the API.
 
 Set =WALLHAVEN_API_KEY= in the environment for authenticated searches. It is
