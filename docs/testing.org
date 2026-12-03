@@ -4,7 +4,8 @@
 The ASDF test system uses [[https://github.com/fade/zebra][Zebra]] and exercises Decorator without
 contacting Wallhaven. See
 also: [[file:installation.org][Installation & Build]],
-[[file:architecture.org][Architecture]], [[file:operations.org][Operations]].
+[[file:architecture.org][Architecture]], [[file:operations.org][Operations]],
+[[file:makefile.org][Makefile reference]].
 
 * Offline suite
 

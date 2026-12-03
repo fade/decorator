@@ -46,6 +46,7 @@ The full manual starts at [[file:docs/index.org][=docs/=]]:
 
 - [[file:docs/introduction.org][Introduction]] — scope and how a run works.
 - [[file:docs/installation.org][Installation & Build]] — dependencies, building, loading, and testing.
+- [[file:docs/makefile.org][Makefile reference]] — every target, install path, and override.
 - [[file:docs/usage.org][Usage]] — the menu, command line, searches, and pagination.
 - [[file:docs/configuration.org][Configuration]] — settings, defaults, precedence, and environment variables.
 - [[file:docs/themes.org][Themes]] — desktop detection, terminal colors, and CLON help themes.

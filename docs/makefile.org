@@ -1,0 +1,103 @@
+#+TITLE: Decorator — Makefile Reference
+#+OPTIONS: toc:2 num:nil
+
+The repository's Makefile builds, tests, installs, and removes the executable
+and its Org manual. Run targets from the checkout root. For a first-time setup,
+see [[file:installation.org][Installation & Build]]; for test details, see
+[[file:testing.org][Testing]].
+
+#+begin_src sh
+make help
+make check
+#+end_src
+
+* Build targets
+
+| Target | Purpose |
+|--------+---------|
+| =make=, =make all= | Default target; build the standalone executable. |
+| =make build= | Build =./decorator=, generating prerequisites if needed. |
+| =make decorator= | Build the executable file directly. |
+| =make buildapp= | Build the local =./buildapp= helper if absent. |
+| =make quicklisp-manifest.txt= | Generate the Quicklisp ASDF manifest if needed. |
+| =make clean= | Remove top-level FASLs, =decorator=, =buildapp=, and =quicklisp-manifest.txt=. |
+
+The file targets are normally run as prerequisites. =clean= does not remove
+installed programs, settings, the SQLite index, or wallpaper collections. The
+Makefile uses SBCL, Quicklisp, and =buildapp=; SQLite's shared library is needed
+at runtime. See [[file:installation.org::*Prerequisites][Prerequisites]].
+
+* Test and check targets
+
+All checks are offline. The executable and installation checks build the
+executable if needed and use temporary directories.
+
+| Target | Purpose |
+|--------+---------|
+| =make test-unit= | Run the Zebra suite through ASDF. |
+| =make test-cli= | Run executable index, XDG, and SQLite locking tests. |
+| =make test-install= | Test user and staged system installs and uninstalls. |
+| =make test= | Run =test-unit=, =test-cli=, and =test-install=. |
+| =make check-docs= | Check local Org file links, heading links, and source-block pairs. |
+| =make check= | Run =test= and =check-docs=. |
+| =make help= | Print a brief list of common targets and overrides. |
+
+The unit suite requires Zebra and its dependencies to be visible to ASDF. The
+Makefile tries the sibling =../zebra/= checkout by default; set =ZEBRA_DIR= to
+another checkout when needed. The Python checks require Python 3. The install
+test stages files in a temporary workspace directory and removes it afterward.
+
+* Installation targets
+
+| Target | Purpose |
+|--------+---------|
+| =make install=, =make install-user= | Build if necessary and install for one user. |
+| =make uninstall=, =make uninstall-user= | Remove the user installation's executable and known manual files. |
+| =make install-system= | Build if necessary and install under the system prefix. |
+| =make uninstall-system= | Remove the system installation's executable and known manual files. |
+
+User installation defaults to =~/.local/bin/decorator= and
+=~/.local/share/doc/decorator/=. System installation defaults to
+=/usr/local/bin/decorator= and =/usr/local/share/doc/decorator/=. Installation
+uses mode =755= for the executable and =644= for the manual files. Build as a
+regular user before using elevated privileges for the system target.
+
+#+begin_src sh
+make install PREFIX="$HOME/opt/decorator"
+make uninstall PREFIX="$HOME/opt/decorator"
+make
+sudo make install-system
+make install-system DESTDIR=/tmp/decorator-package SYSTEM_PREFIX=/usr/local
+make uninstall-system DESTDIR=/tmp/decorator-package SYSTEM_PREFIX=/usr/local
+#+end_src
+
+=DESTDIR= prefixes the target paths for both installation and uninstallation;
+it is useful for package staging and does not change runtime XDG paths. Use the
+same destination variables for uninstall as for install. Uninstall removes the
+known installed manual files and attempts to remove their directories only when
+empty. It does not remove settings, image indexes, wallpaper collections, or
+unrelated files. See [[file:installation.org::*User data locations][User data locations]].
+
+* Variables
+
+Set these on the =make= command line or in the environment. Command-line
+assignments take precedence over the Makefile defaults.
+
+| Variable | Default | Used for |
+|----------+---------+----------|
+| =SBCL= | =sbcl= | Lisp used for builds and unit tests. |
+| =PYTHON= | =python3= | Executable, install, and documentation checks. |
+| =INSTALL= | =install= | Installation utility. |
+| =ZEBRA_DIR= | =../zebra= relative to the checkout | Optional ASDF source directory for the Zebra tests. |
+| =PREFIX= | =$HOME/.local= | Base for user installation. |
+| =BINDIR= | =$(PREFIX)/bin= | User executable directory. |
+| =DOCDIR= | =$(PREFIX)/share/doc/decorator= | User manual directory. |
+| =SYSTEM_PREFIX= | =/usr/local= | Base for system installation. |
+| =SYSTEM_BINDIR= | =$(SYSTEM_PREFIX)/bin= | System executable directory. |
+| =SYSTEM_DOCDIR= | =$(SYSTEM_PREFIX)/share/doc/decorator= | System manual directory. |
+| =DESTDIR= | empty | Staging prefix for install and uninstall destinations. |
+
+For example, =make test-unit ZEBRA_DIR=/path/to/zebra= uses another Zebra
+checkout; =make install BINDIR="$HOME/bin"= changes only the executable
+location. The executable itself uses per-user XDG settings and data paths,
+regardless of which installation target placed it on disk.

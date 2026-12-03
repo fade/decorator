@@ -4,7 +4,7 @@
 This chapter covers the executable built by the repository's Makefile, loading
 Decorator from a Lisp image, and a first check. See also:
 [[file:usage.org][Usage]], [[file:configuration.org][Configuration]],
-[[file:testing.org][Testing]].
+[[file:testing.org][Testing]], [[file:makefile.org][Makefile reference]].
 
 * Prerequisites
 

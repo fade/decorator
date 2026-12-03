@@ -11,6 +11,7 @@ This is the manual for =decorator=. Start with [[file:introduction.org][Introduc
 - [[file:introduction.org][Introduction]] — purpose, scope, and a typical run.
 - [[file:installation.org][Installation & Build]] — prerequisites, executable, REPL, and first checks.
 - [[file:usage.org][Usage]] — interactive menu, command line, searches, and pagination.
+- [[file:makefile.org][Makefile reference]] — build, test, install, uninstall, and cleanup targets.
 
 * Reference
 
