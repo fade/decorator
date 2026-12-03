@@ -17,11 +17,14 @@ make
 ./decorator --search 'city +night' --page 2
 ./decorator --help
 make check                       # offline tests and documentation checks
+make install                     # install to ~/.local
 #+end_src
 
 Without =--interactive=, Decorator downloads one page immediately. With no
 search it requests random, safe-for-work wallpapers. The default destination is
-=~/Desktop_pics/YYYYMMDD/=. Set =WALLHAVEN_API_KEY= for authenticated API
+=$XDG_DATA_HOME/decorator/wallpapers/YYYYMMDD/= (or =~/.local/share/= when
+=XDG_DATA_HOME= is unset). An existing =~/Desktop_pics/= remains the default.
+Set =WALLHAVEN_API_KEY= for authenticated API
 access; no key is needed for the default random search. See
 [[file:docs/installation.org][Installation & Build]] and
 [[file:docs/usage.org][Usage]] for the first run.

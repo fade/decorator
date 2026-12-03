@@ -30,12 +30,58 @@ make
 ./decorator --version
 #+end_src
 
-=make= (or =make build=) builds a local =buildapp= if needed, writes a Quicklisp manifest, and
-produces =./decorator=. The executable is not installed into a system directory;
-run it from the checkout or arrange your own installation. Run =make clean= to
-remove the executable, generated manifest, local =buildapp=, and top-level
-FASLs. This removes generated build products. Use =make help= to list build,
-test, and documentation targets; =make check= runs all offline checks.
+=make= (or =make build=) builds a local =buildapp= if needed, writes a
+Quicklisp manifest, and produces =./decorator=. Use =make help= to list
+targets and =make check= to run the offline checks. =make clean= removes
+generated build products.
+
+* Install for one user
+
+#+begin_src sh
+make install                 # ~/.local/bin/decorator
+# or: make install PREFIX="$HOME/opt/decorator"
+make uninstall               # removes the executable and installed manual
+#+end_src
+
+=make install= and =make install-user= default to =PREFIX=$HOME/.local=;
+=PREFIX=, =BINDIR=, and =DOCDIR= can be overridden. The manual is installed
+under =PREFIX/share/doc/decorator/=, preserving its links. Add the chosen
+=bin/= directory to =PATH= if necessary. Uninstall uses the same variables and
+removes only the installed executable and known documentation files. It leaves
+configuration, the database, and images untouched.
+
+* Install system-wide
+
+#+begin_src sh
+make                         # build as the regular user first
+sudo make install-system     # /usr/local/bin/decorator
+# or stage a package without changing the running system:
+make install-system DESTDIR=/tmp/package-root SYSTEM_PREFIX=/usr/local
+# remove installed program and manual when no longer needed:
+sudo make uninstall-system
+#+end_src
+
+=SYSTEM_PREFIX= defaults to =/usr/local=; =SYSTEM_BINDIR= and =SYSTEM_DOCDIR=
+can be overridden. =DESTDIR= prefixes installation and uninstallation paths for
+packaging, and does not alter runtime paths. Build before using elevated
+privileges; the installer does not run =sudo= itself. A system-wide executable
+still uses each user's own configuration, index, and image collection.
+
+* User data locations
+
+- Settings: =$XDG_CONFIG_HOME/decorator/config.json=, default
+  =~/.config/decorator/config.json=.
+- SQLite index: =$XDG_DATA_HOME/decorator/images.sqlite3=, default
+  =~/.local/share/decorator/images.sqlite3=.
+- New wallpaper collections: =$XDG_DATA_HOME/decorator/wallpapers/=, default
+  =~/.local/share/decorator/wallpapers/=. An existing =~/Desktop_pics/=
+  remains the default for compatibility; nothing is moved automatically.
+
+Unset, empty, or relative XDG base-directory values use the defaults above.
+The CLI or saved configuration can override the image root and database path.
+Install and uninstall do not create, alter, or remove user data; the program
+creates needed directories when used. See [[file:image-index.org][Image index]] and
+[[file:configuration.org][Configuration]].
 
 * Load from a Lisp image
 

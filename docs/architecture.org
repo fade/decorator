@@ -35,8 +35,10 @@ See [[file:image-index.org][Image index]] for locking and recovery details.
 
 * Storage
 
-The default root is =~/Desktop_pics/=; new files are placed in
-=YYYYMMDD/= under that root. A =dpool/= directory, if present, is included in
+The default root is =$XDG_DATA_HOME/decorator/wallpapers/= (or
+=~/.local/share/decorator/wallpapers/=). If =~/Desktop_pics/= already exists,
+it remains the default for compatibility. New files are placed in =YYYYMMDD/=
+under the selected root. A =dpool/= directory, if present, is included in
 the scan like any other visible immediate subdirectory. =--directory= or the
 saved setting changes both the download root and the scan root. Existing files
 are not moved by a run.
