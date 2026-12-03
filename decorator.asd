@@ -6,7 +6,7 @@
   :serial t
   :depends-on (#:dexador #:quri #:yason #:ironclad #:simple-date-time
                #:net.didierverna.clon)
-  :components ((:file "app-utils") (:file "decorator"))
+  :components ((:file "app-utils") (:file "decorator") (:file "interface"))
   :in-order-to ((asdf:test-op (asdf:test-op "decorator/tests"))))
 
 (asdf:defsystem #:decorator/tests
