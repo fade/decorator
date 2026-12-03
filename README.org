@@ -1,13 +1,42 @@
-* A getter for wallpapers from the [[http://alpha.wallhaven.cc][Wallhaven Wallpapers]] website.
+* Decorator
 
-This program, as of now, literally only provides the simplest possible
-implementation of this idea. It has no provision to log in, which
-means that the wallpapers will not include any NSFW content. It creates
-a directory hierarchy under your $HOME: Desktop_pics/YYMMDD/ where
-YYMMDD literally represents the canonical date on which the program is
-run. It stores the images inside of this directory.
+Decorator downloads wallpapers using the [[https://wallhaven.cc/help/api][Wallhaven API]]. Images are stored in
+=~/Desktop_pics/YYYYMMDD/=; existing files in visible subdirectories of
+=~/Desktop_pics/=, including =dpool/=, are indexed by SHA-1 to avoid duplicate
+content. The scan occurs when downloading, not when loading the system or
+showing help; large collections can still take time to index.
 
-when compiled into a standalone binary, this program exports a CLI that is described by passing the program the '-h' flag. 
+** Usage
 
-** TODO -- implement login.
+#+begin_src sh
+./decorator --help
+./decorator                         # one random SFW page
+./decorator --search 'city +night' --page 2
+./decorator --page 2 --seed abc123   # next page of a seeded random search
+#+end_src
 
+Each API page contains at most 24 wallpapers. Random searches print the seed
+returned by Wallhaven, which can be reused for subsequent pages. Search queries
+use Wallhaven's search syntax and its intended toplist sorting, with general
+and people categories, SFW purity (plus NSFW when a key is supplied), minimum
+1920x1080, a one-year
+range, and blue color (0066cc). NSFW requires an API key; searches without a key are SFW. These search filters are currently fixed in the
+program. The former undocumented =ai_art_filter= is not passed to the API.
+
+Set =WALLHAVEN_API_KEY= in the environment for authenticated searches. It is
+sent in the =X-API-Key= header and is not printed. Wallhaven provides keys in
+account settings. The API search uses explicit category and purity filters, so
+its settings do not silently change those filters. HTTP 429 responses are
+retried with bounded backoff; failures are reported and produce a nonzero exit.
+
+** Build and test
+
+Install SBCL, Quicklisp and buildapp, then run =make=. The Makefile builds a
+standalone executable and creates a Quicklisp manifest. To run the offline
+tests from the repository with Quicklisp loaded:
+
+#+begin_src lisp
+(push (uiop:getcwd) asdf:*central-registry*)
+(ql:quickload :decorator)
+(asdf:test-system :decorator)
+#+end_src

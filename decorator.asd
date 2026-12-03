@@ -1,33 +1,17 @@
-;; -*-lisp-*-
-;;;; decorator.asd
-
 (asdf:defsystem #:decorator
-  :description "Download some high resolution wallpapers blindly. A graphical chocolate box, really."
+  :description "Download wallpapers from the Wallhaven API."
   :author "Brian O'Reilly <fade@deepsky.com>"
   :license "Lisp Lesser General Public License."
-  :version "0.0.1"
+  :version "0.1.0"
   :serial t
-  :depends-on (#:cl-ppcre
-               #:cl-interpol
-               #:str
-               #:alexandria
-               #:ubiquitous
-               #:rutils
-               #:trivial-download
-               #:simple-date-time
-               #:cl-mechanize
-               #:bordeaux-threads
-               #:lparallel
-               #:ironclad
-               #:log4cl
-               #:zpb-exif
-               #:defmain
-               #:net.didierverna.clon
-               ;; #-DARWIN #:mcclim
-               ;; :cl-progress-bar
-               )
-  :pathname "./"
-  :components ((:file "app-utils")
-               (:file "decorator")
-               (:file "config")))
+  :depends-on (#:dexador #:quri #:yason #:ironclad #:simple-date-time
+               #:net.didierverna.clon)
+  :components ((:file "app-utils") (:file "decorator"))
+  :in-order-to ((asdf:test-op (asdf:test-op "decorator/tests"))))
 
+(asdf:defsystem #:decorator/tests
+  :depends-on (#:decorator)
+  :components ((:file "test/tests"))
+  :perform (asdf:test-op (op system)
+             (declare (ignore op system))
+             (uiop:symbol-call :decorator.tests :run-tests)))

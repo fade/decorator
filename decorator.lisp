@@ -1,267 +1,126 @@
 (defpackage :decorator
-  (:use #:cl
-        #:decorator.app-utils
-        #:simple-date-time
-        #:trivial-download
-        #:cl-ppcre
-        #:cl-interpol
-        #:cl-mechanize
-        #:bordeaux-threads
-        #:zpb-exif
-        #:net.didierverna.clon
-        ;; #:cl-progress-bar
-        )
+  (:use :cl :net.didierverna.clon)
   (:export :-main))
-
 (in-package :decorator)
 
-;;===============================================================================
-;; File functions and state to keep the images and their directories trim.
-;;===============================================================================
+(defparameter *api-url* "https://wallhaven.cc/api/v1/search")
+(defvar *api-request* #'dex:get)
+(defvar *download-request* #'dex:fetch)
+(defvar *sleep-function* #'sleep)
 
-;;; set the lparallel kernel to a pool of 22 threads, because my
-;;; development workstation has a lot of CPU
-;; (setf lparallel:*kernel* (lparallel:make-kernel 22))
+(defun request-api (url key)
+  "Fetch API JSON, retrying rate limits a bounded number of times."
+  (loop for attempt from 0 to 3 do
+    (handler-case
+        (return (funcall *api-request* url
+                         :headers (when (and key (plusp (length key)))
+                                    (list (cons "X-API-Key" key)))))
+      (dex:http-request-failed (condition)
+        (let ((status (dex:response-status condition)))
+          (cond ((and (= status 429) (< attempt 3))
+                 (funcall *sleep-function* (* 2 (expt 2 attempt))))
+                ((= status 401) (error "Wallhaven rejected the API key or requested purity (HTTP 401)."))
+                (t (error "Wallhaven API request failed (HTTP ~D)." status))))))))
+
+(defun search-wallpapers (&key query (page 1) seed (key (uiop:getenv "WALLHAVEN_API_KEY")))
+  "Return the result list and metadata for one API page."
+  (unless (and (integerp page) (plusp page)) (error "Page must be a positive integer."))
+  (let* ((searchp (and query (plusp (length (string-trim '(#\Space #\Tab #\Newline) query)))))
+         (params (append `(("page" . ,(princ-to-string page))
+                           ("categories" . ,(if searchp "101" "111"))
+                           ("purity" . ,(if (and searchp key (plusp (length key))) "101" "100"))
+                           ("sorting" . ,(if searchp "toplist" "random")))
+                         (when searchp `(("q" . ,query) ("atleast" . "1920x1080")
+                                         ("topRange" . "1y") ("order" . "desc")
+                                         ("colors" . "0066cc")))
+                         (when seed `(("seed" . ,seed)))))
+         (url (format nil "~A?~A" *api-url* (quri:url-encode-params params)))
+         (response (yason:parse (request-api url key))))
+    (unless (hash-table-p response) (error "Invalid Wallhaven API response: expected object."))
+    (multiple-value-bind (data present) (gethash "data" response)
+      (unless (and present (listp data) (hash-table-p (gethash "meta" response)))
+        (error "Invalid Wallhaven API response: missing data or metadata."))
+      (values data (gethash "meta" response)))))
 
 (defun sha1-file (path)
-  (let ((sha1 (ironclad:make-digest 'ironclad:sha1)))
+  (let ((digest (ironclad:make-digest :sha1)) (buffer (make-array 65536 :element-type '(unsigned-byte 8))))
     (with-open-file (stream path :element-type '(unsigned-byte 8))
-      (ironclad:update-digest sha1 stream)
-      (values (ironclad:byte-array-to-hex-string (ironclad:produce-digest sha1)) path))))
+      (loop for count = (read-sequence buffer stream) while (plusp count)
+            do (ironclad:update-digest digest buffer :end count)))
+    (ironclad:byte-array-to-hex-string (ironclad:produce-digest digest))))
 
-(defun log-file-hashes (&key (path *aggregate-storage-directory*)
-                          (output-file #P "/tmp/slow-swill.txt"))
-  (with-open-file (s output-file :direction :output :if-exists :supersede :if-does-not-exist :create)
-    (loop
-      for count from 1
-      for file in (uiop:directory-files path)
-      for (hash path) = (multiple-value-list (sha1-file file))
-      :do (format s "~&[~6d] ~A :: ~A" count hash path))))
+(defun storage-root () (merge-pathnames "Desktop_pics/" (user-homedir-pathname)))
+(defun dated-directory ()
+  (merge-pathnames (format nil "~A/" (simple-date-time:YYYYMMDD
+                                     (simple-date-time:from-universal-time (get-universal-time))))
+                   (storage-root)))
 
-(defun lparallel-load-pool (&key (path *aggregate-storage-directory*))
-  (setf lparallel:*kernel* (lparallel:make-kernel *threads*))
-  (let ((count 0))
-    (lparallel:pmapcar
-     (lambda (file)
-       (multiple-value-bind (hash path) (sha1-file file)
-         (unless (gethash hash *what-we-already-have*)
-           (format t "~&[~6d] ~A :: ~A" count hash path)
-           (setf (gethash hash *what-we-already-have*) path)
-           (incf count))))
-     (uiop:directory-files path))
-    (lparallel:end-kernel)))
+(defun load-hashes (&optional (root (storage-root)))
+  "Index files in visible immediate subdirectories, including the aggregate pool."
+  (let ((hashes (make-hash-table :test #'equal)))
+    (when (uiop:directory-exists-p root)
+      (dolist (dir (uiop:subdirectories root))
+        (unless (char= #\. (char (car (last (pathname-directory dir))) 0))
+          (dolist (file (uiop:directory-files dir))
+            (setf (gethash (sha1-file file) hashes) file)))))
+    hashes))
 
-(defun load-pool (&key (path *aggregate-storage-directory*))
-  "for every file in the given directory :path, calculate its hash
-  and put it in the special table"
-  (format t "~&Loading hashes for pre-existing files in ~A~%" path)
-  (loop
-    for count from 1
-    for file in (uiop:directory-files path)
-    for (hash path) = (multiple-value-list (sha1-file file))
-    :unless (gethash hash *what-we-already-have*)
-      :do (progn
-            ;; (log:info "~&[~6d] ~A :: ~A" count hash path)
-            (setf (gethash hash *what-we-already-have*) path)))
-  (log:info "~&[Done]~%"))
-
-(defun finser-aux (path)
-  "Given a hash and a path, do the mutation."
-  (multiple-value-bind (hash path) (sha1-file path)
-    (cond ((gethash hash *what-we-already-have*)
-           (format t "~&We already have ~A" path))
-          (t
-           (format t "~&~A :: ~A" hash path)
-           (setf (gethash hash *what-we-already-have*) path)))))
-
-;;===============================================================================
-
-(defvar *browser* (make-instance 'browser)
-  "this creates a 'browser' object which is used by the rest of the mechanize protocol.")
-
-(defun get-random-links (&key (url "https://wallhaven.cc/random") (page 1))
-  "returns a list of URLs pointing to random wallpapers at wallhaven.cc."
-  (enable-interpol-syntax)
-  (let* ((url (format nil "~A?page=~A" url page)))
-    (fetch url *browser*)
-    (let ((results (browser-page *browser*))
-          (linkresults nil))
-      (dolist (link (page-links results))
-        (if (cl-ppcre:scan "^.*/w/.*" (cl-mechanize::link-url link))
-            (push (cl-mechanize::link-url link) linkresults)))
-      (disable-interpol-syntax)
-      linkresults)))
-
-
-;; https://wallhaven.cc/search?q=city+night+woman+blue&categories=110&purity=100&sorting=relevance&order=desc
-;; https://wallhaven.cc/search?q=city%20night%20woman&categories=110&purity=100&sorting=relevance&order=desc&page=2
-;; https://wallhaven.cc/search?categories=101&purity=101&atleast=1920x1080&topRange=1y&sorting=toplist&order=desc&colors=0066cc&ai_art_filter=0
-(defun get-searched-links (searchterms &key (categories 101)
-                                         (purity 101)
-                                         (atleast "1920x1080")
-                                         (topRange "1y")
-                                         (sorting "toplist")
-                                         (colors "0066cc")
-                                         (ai_art_filter 0)
-                                         (url "https://wallhaven.cc/search") (page 1))
-  "Return any images matched by wallhaven to the given searchterms."
-  (enable-interpol-syntax)
-  (let* ((searchterms (cond
-                        ((and (stringp searchterms) (find #\Space searchterms))
-                         (str:join "+" (str:split " " searchterms :omit-nulls t)))
-                        ((and (listp searchterms) (> (length searchterms) 1))
-                         (str:join "+" searchterms))
-                        (t searchterms)))
-         (url (format nil "~A?q=~A&categories=~A&purity=~A&atleast=~A&topRange=~A&order=desc&colors=~A&ai_art_filter=~A&page=~A" url searchterms categories purity atleast toprange colors ai_art_filter page)))
-    (format t "~&|||~A~2%" url)
-    (fetch url *browser*)
-    (let ((results (browser-page *browser*))
-          (linkresults nil))
-      (dolist (link (page-links results))
-        (if (cl-ppcre:scan "^.*/w/.*" (cl-mechanize::link-url link))
-            (push (cl-mechanize::link-url link) linkresults)))
-      (disable-interpol-syntax)
-      (alexandria:shuffle linkresults))))
-
-(defun pprint-download (furl opath &key (stream t))
-  "Download via the cl-mechanize download feature, but emit
-  appropriate wrapping newlines, so console output is not confused."
-  (format stream "~&~%")
-  (let ((carbuncle (download furl opath))) 
-    (format stream "~&")
-    carbuncle))
-
-(defun already-got-it? (file &key (hashtable *what-we-already-have*))
-  (multiple-value-bind (hash path) (sha1-file file)
-    (if (gethash hash hashtable)
-        path
-        nil)))
-
-(defun delete-duplicate-file (file &key (hashtable *what-we-already-have*))
-  (multiple-value-bind (hash path) (sha1-file file)
-    (when (gethash hash hashtable)
-      (progn
-        (format t "~&Unlinking duplicate file ~A which already exists at ~A~%~%" path (gethash hash hashtable))
-        (delete-file path)))))
-
-(defun getit (link &key (url *full-wallpaper-path*) (type "jpg"))
-  (let* ((*picture-storage* (ensure-directories-exist 
-                             (merge-pathnames
-                              (format nil "Desktop_pics/~A/"
-                                      (simple-date-time:YYYYMMDD (simple-date-time:from-universal-time (get-universal-time))))
-                              (user-homedir-pathname))))
-         (seqnumber (first (last (rutils:split-sequence #\/ link))))
-         (bucket (subseq seqnumber 0 2))
-         (outname (format nil "~A~A.~A" "wallhaven-" seqnumber type))
-         (outpath (merge-pathnames outname *picture-storage*))
-         (fileurl (format nil "~A~A/~A" url bucket outname)))
-    
-    (handler-case
-        (progn
-          (format t "~&~%vvv=====================================================================~%~&Sequence number: ~0,9D ~%~{~A~^ ~%~}~%"
-                  seqnumber (list "output name:" outname "output path:" outpath "index link:" link "actual URL:" fileurl))
-          (pprint-download fileurl outpath)
-          ;; if the file lands, but we already have it, delete it.
-          (let* ((wegotit (already-got-it? outpath))) ;; store this here, so we don't ask twice.
-            (when wegotit
-              (delete-duplicate-file wegotit))))
-      ;; in this case, the file is probably not a jpg. try png.
-      (HTTP-ERROR (c)
-        (progn
-          (format t "~&>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>~%Caught condition, ~A~%<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<~%" c)
-          (format t "~&Attempting to download PNG instead ")
-          (let* ((outname (format nil "~A~A.~A" "wallhaven-" seqnumber "png"))
-                 (bucket (subseq seqnumber 0 2))
-                 (outpath (merge-pathnames  outname *picture-storage*))
-                 (fileurl (format nil "~A~A/~A" url bucket outname)))
-            (format t "::: ~A~%" fileurl)
-            (if (pprint-download fileurl outpath)
-                (progn
-                  (let* ((wegotit (already-got-it? outpath)))
-                    (format t "~&!!!!!!!!!!!!!!!!!! [~A] !!!!!!!!!!!!!!!!!!" outpath)
-                    (when wegotit
-                      (format t "~&!!!!!!!!!!!!!!!!!!Deleting duplicate file: [~A] !!~%~%" wegotit)
-                      (delete-duplicate-file wegotit)))
-                  (format t "~&sequence number: ~0,9D ~%~{~A~^ ~%~}~%========================================================================~%"
-                          seqnumber (list "output name:" outname "output path:" outpath "index link:" link "actual URL:" fileurl)))
-                (error "Failed to get fallback png for image link:: ~A" fileurl)))))
-      
-      (error (c)
-        (progn
-          (format t "Unthinkable things happened here... :: ~A~%" c)
-          (format t "~&sequence number: ~0,9D ~%~{~A~^~%~}~%========================================================================~%"
-                  seqnumber (list "output name:" outname "output path:" outpath "index link:" link "actual URL:" fileurl)))))))
-
-(defun merge-image-directories (temppath &optional (storepath *aggregate-storage-directory*))
-  "Take all the files in temppath, and move them into storepath.
-Assuming the directory has been filled using the function protocol
-defined in this file, then there will be no name collisions. All the
-files should be unique to 'storepath"
-  (let ((files (uiop:directory-files temppath)))
-    (loop for candidate in files
-          for outfile = (merge-pathnames (file-namestring candidate)
-                                         storepath)
-          do
+(defun download-wallpaper (wallpaper hashes directory)
+  "Download to a temporary file and retain it only if its content is new."
+  (unless (hash-table-p wallpaper) (error "Invalid wallpaper record."))
+  (let* ((id (gethash "id" wallpaper)) (url (gethash "path" wallpaper)))
+    (unless (and (stringp id) (plusp (length id))
+                 (every #'alphanumericp id) (stringp url)
+                 (or (uiop:string-prefix-p "https://w.wallhaven.cc/" url)))
+      (error "Invalid wallpaper ID or image URL."))
+    (let* ((extension (pathname-type (quri:uri-path (quri:uri url))))
+           (destination (merge-pathnames (format nil "wallhaven-~A.~A" id extension) directory)))
+      (unless (member extension '("jpg" "jpeg" "png") :test #'string-equal)
+        (error "Unsupported wallpaper image type for ~A." id))
+      (ensure-directories-exist destination)
+      (when (probe-file destination)
+        (format t "Already exists: ~A~%" destination)
+        (return-from download-wallpaper nil))
+      (uiop:with-temporary-file (:pathname temp :directory directory :keep t)
+        (unwind-protect
              (progn
-               (format t "~&Moving ~A to ~A... " candidate outfile)
-               (uiop:copy-file candidate outfile)
-               (uiop:delete-file-if-exists candidate)
-               (format t "[Done]")))))
+               (funcall *download-request* url temp :if-exists :supersede)
+               (let ((hash (sha1-file temp)))
+                 (if (gethash hash hashes)
+                     (format t "Duplicate of ~A~%" (gethash hash hashes))
+                     (progn (rename-file temp destination)
+                            (setf (gethash hash hashes) destination)
+                            (format t "Downloaded ~A~%" destination)
+                            destination))))
+          (when (probe-file temp) (delete-file temp)))))))
 
-(defun doit (linklist)
-  "Given a list of target URL, from wallhaven, get the full sized
-wallpaper represented by each one."
-  ;; (mapc #'getit linklist)
-  (loop for link in linklist
-        for thing = (getit link)
-        :when thing
-          :collect thing))
-
-;;===============================================================================
-;; Command Line Interface options and setup
-;;===============================================================================
-
-(net.didierverna.clon:defsynopsis ()
-  (text :contents "This program takes search terms relative to
-  background image art held at wallhaven.cc, and downloads the
-  returned results in bulk. If no search terms are provided, then the
-  program will download a series of random images.")
-  (group (:HEADER "Immediate exit options:")
-         (flag :short-name "h" :long-name "help"
-               :description "Print this help and exit.")
-         (flag :short-name "v" :long-name "version"
-               :description "Print version number and exit."))
-  (group (:HEADER "Search options")
-         (stropt :short-name "s" :long-name "search"
-                 :description "Search terms for desktop background images... ")
-         (stropt :short-name "p" :long-name "page"
-                 :description "take the 'N'th page of a given search."
-                 :argument-name "PAGE"
-                 :default-value "1")))
+(defsynopsis ()
+  (text :contents "Download wallpapers from wallhaven.cc; omit search for random images.")
+  (group (:header "Immediate exit options:")
+    (flag :short-name "h" :long-name "help" :description "Print help and exit.")
+    (flag :short-name "v" :long-name "version" :description "Print version and exit."))
+  (group (:header "Search options:")
+    (stropt :short-name "s" :long-name "search" :description "Wallhaven search query.")
+    (stropt :short-name "p" :long-name "page" :argument-name "PAGE" :default-value "1"
+            :description "Results page (default 1).")
+    (stropt :long-name "seed" :argument-name "SEED" :description "Seed for random pagination.")))
 
 (defun -main (&optional args)
-  (declare (ignorable args))
+  (declare (ignore args))
   (make-context)
-  (let ((searchterms  (str:split " " (net.didierverna.clon:getopt :short-name "s")))
-        (page (parse-integer (getopt :short-name "p") :junk-allowed t)))
-
-    (net.didierverna.clon:do-cmdline-options 
-        (option name value source)
-
-      (cond ((or (string= name "h") (string= name "help"))
-             (terpri)
-             (help)
-             (terpri)
-             (exit 0))
-            ((or (string= name "v") (string= name "version"))
-             (terpri)
-             (format t "~&[[ ~A : ~A ]]~2%" (lisp-implementation-type) (lisp-implementation-version))
-             (exit 0))))
-
-    (if searchterms
-        (progn
-          (format t "getting searched images...~2%")
-          (doit (get-searched-links searchterms :page page)))
-        (progn 
-          (format t "getting random images...~2%")
-          (doit (get-random-links))))))
+  (do-cmdline-options (option name value source)
+    (cond ((member name '("h" "help") :test #'string=) (help) (exit 0))
+          ((member name '("v" "version") :test #'string=)
+           (format t "decorator 0.1.0~%") (exit 0))))
+  (handler-case
+      (let ((page (parse-integer (getopt :short-name "p")))
+            (query (getopt :short-name "s"))
+            (seed (getopt :long-name "seed")))
+        (multiple-value-bind (results meta) (search-wallpapers :query query :page page :seed seed)
+          (when (gethash "seed" meta) (format t "Random seed: ~A~%" (gethash "seed" meta)))
+          (let ((hashes (load-hashes)) (failures 0))
+            (dolist (item results)
+              (handler-case (download-wallpaper item hashes (dated-directory))
+                (error (c) (incf failures) (format *error-output* "Download failed: ~A~%" c))))
+            (when (plusp failures) (error "~D download(s) failed." failures)))))
+    (error (c) (format *error-output* "decorator: ~A~%" c) (exit 1))))
