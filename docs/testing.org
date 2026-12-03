@@ -1,29 +1,36 @@
 #+TITLE: Decorator — Testing
 #+OPTIONS: toc:2 num:nil
 
-The ASDF test system exercises Decorator without contacting Wallhaven. See
+The ASDF test system uses [[https://github.com/fade/zebra][Zebra]] and exercises Decorator without
+contacting Wallhaven. See
 also: [[file:installation.org][Installation & Build]],
 [[file:architecture.org][Architecture]], [[file:operations.org][Operations]].
 
 * Offline suite
 
-From the checkout root, with Quicklisp available to SBCL:
+Make Zebra and its dependencies visible to ASDF. For the checkout at
+=~/SourceCode/lisp/zebra/=, run from the Decorator checkout root with
+Quicklisp available to SBCL:
 
 #+begin_src sh
 sbcl --non-interactive \
   --eval '(require :asdf)' \
   --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
+  --eval '(push (merge-pathnames "SourceCode/lisp/zebra/" (user-homedir-pathname)) asdf:*central-registry*)' \
   --eval '(ql:quickload :decorator)' \
   --eval '(asdf:test-system :decorator)'
 #+end_src
 
-The suite stubs HTTP requests and image downloads and uses a temporary SQLite database. It checks search query
+The suite stubs HTTP requests and image downloads and uses a temporary SQLite
+database. It checks search query
 encoding, credentials, paging and seed parameters, empty and malformed
-responses, duplicate handling, SQLite persistence, incremental reconciliation, rebuild and rollback,
-settings persistence and validation, interactive
-editing, desktop theme hints, and configured API filters. It uses temporary
-files under =/tmp= and removes its test directories. A passing run prints
-=Decorator offline tests passed.=.
+responses, duplicate handling, SQLite persistence, incremental reconciliation,
+rebuild and rollback, settings persistence and validation, interactive editing,
+desktop theme hints, and configured API filters. It uses temporary files under
+=/tmp= and removes its test directories. Zebra prints individual assertions
+and a summary. A non-passing suite status signals an error to ASDF so
+noninteractive runs fail. Zebra is a test dependency and is not required by the
+executable.
 
 These tests do not prove live Wallhaven availability, actual desktop theme
 integration, or all CLI argument combinations. They do not set the desktop

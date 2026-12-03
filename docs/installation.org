@@ -44,11 +44,15 @@ From the repository root, in a Lisp image with Quicklisp loaded:
 (require :asdf)
 (push (uiop:getcwd) asdf:*central-registry*)
 (ql:quickload :decorator)
+;; If Zebra is not already on the ASDF source path:
+(push (merge-pathnames "SourceCode/lisp/zebra/" (user-homedir-pathname))
+      asdf:*central-registry*)
 (asdf:test-system :decorator)
 #+end_src
 
 If the checkout is already registered with ASDF, the registry modification is
-unnecessary. The tests are offline; see [[file:testing.org][Testing]].
+unnecessary. The tests are offline and require the Zebra test system to be visible to ASDF;
+see [[file:testing.org][Testing]] for the local checkout and complete command.
 
 * First run
 

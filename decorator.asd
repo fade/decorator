@@ -10,7 +10,7 @@
   :in-order-to ((asdf:test-op (asdf:test-op "decorator/tests"))))
 
 (asdf:defsystem #:decorator/tests
-  :depends-on (#:decorator)
+  :depends-on (#:decorator #:zebra)
   :components ((:file "test/tests"))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))
