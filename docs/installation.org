@@ -1,0 +1,57 @@
+#+TITLE: Decorator — Installation & Build
+#+OPTIONS: toc:2 num:nil
+
+This chapter covers the executable built by the repository's Makefile, loading
+Decorator from a Lisp image, and a first check. See also:
+[[file:usage.org][Usage]], [[file:configuration.org][Configuration]],
+[[file:testing.org][Testing]].
+
+* Prerequisites
+
+- SBCL and Quicklisp, with Quicklisp available to the SBCL user initialization.
+- GNU Make and a working C/Lisp build environment for any native dependencies.
+- ASDF-visible dependencies: Dexador, QURI, Yason, Ironclad,
+  =simple-date-time=, and =net.didierverna.clon=. The executable build also
+  loads =buildapp= through Quicklisp. The local CLON system must be visible to
+  ASDF if it is not available through your Quicklisp installation.
+- Network access to Wallhaven for real searches and downloads.
+
+The provided Makefile invokes SBCL and =buildapp=; it is the build path
+described here. The repository also has legacy files that are not loaded by the
+current ASDF system.
+
+* Build the executable
+
+#+begin_src sh
+cd ~/SourceCode/lisp/decorator
+make
+./decorator --help
+./decorator --version
+#+end_src
+
+=make= builds a local =buildapp= if needed, writes a Quicklisp manifest, and
+produces =./decorator=. The executable is not installed into a system directory;
+run it from the checkout or arrange your own installation. Run =make clean= to
+remove the executable, generated manifest, local =buildapp=, and top-level
+FASLs. This removes generated build products.
+
+* Load from a Lisp image
+
+From the repository root, in a Lisp image with Quicklisp loaded:
+
+#+begin_src lisp
+(require :asdf)
+(push (uiop:getcwd) asdf:*central-registry*)
+(ql:quickload :decorator)
+(asdf:test-system :decorator)
+#+end_src
+
+If the checkout is already registered with ASDF, the registry modification is
+unnecessary. The tests are offline; see [[file:testing.org][Testing]].
+
+* First run
+
+Start the menu with =./decorator --interactive=. Choose =2= to inspect or edit
+settings, =3= to save, and =1= when ready to download. Choose =4= or =q= to
+exit. Merely opening the menu does not download files. Downloading scans existing
+files and contacts Wallhaven. See [[file:usage.org][Usage]] for details.
