@@ -1,0 +1,70 @@
+#+TITLE: Decorator — Operations & Troubleshooting
+#+OPTIONS: toc:2 num:nil
+
+This page covers common problems and safe checks. See also:
+[[file:configuration.org][Configuration]], [[file:architecture.org][Architecture]],
+[[file:testing.org][Testing]].
+
+* Check the program without downloading
+
+#+begin_src sh
+./decorator --version
+./decorator --help
+./decorator --clon-help
+./decorator --interactive   # choose 4 to quit
+#+end_src
+
+Running =./decorator= without =--interactive= starts a real download operation.
+The menu's Save action writes the selected settings file; leaving without Save
+does not persist menu edits.
+
+* A search returns no images
+
+Check the query, page, and filters in the menu or command-line options. Search
+mode defaults to a blue color and minimum =1920x1080=, categories =101=, and
+toplist sorting. These can produce a narrow result set. Change the filters or
+try random mode; see [[file:configuration.org::*Effective search defaults][effective search defaults]].
+A successful search with an empty result list has nothing to download.
+
+* HTTP 401
+
+Check =WALLHAVEN_API_KEY= and the requested purity. NSFW requires a valid API
+key. A nonblank search with a key defaults to SFW plus NSFW (=101=); use
+=--purity 100= for an explicitly SFW search. Do not paste the key into logs or
+configuration files. Wallhaven permits key regeneration through account
+settings.
+
+* HTTP 429 or network errors
+
+Wallhaven documents an API limit of 45 calls per minute. Decorator retries 429
+responses three times with bounded backoff and then reports the error. Reduce
+request frequency and retry later. DNS, TLS, or network failures may also stop
+the operation. Image-download errors are reported separately and are not
+retried by that API backoff. Wallhaven's limits and availability can change;
+consult its [[https://wallhaven.cc/help/api][API documentation]].
+
+* Few files or duplicates
+
+One API page has at most 24 results. Files already present by destination name
+are skipped. If the downloaded bytes hash to content already found in a visible
+immediate subdirectory of the selected root, the new temporary file is removed.
+Existing files are left in place. Check the printed messages and the root
+selected by =--directory= or the saved configuration. See
+[[file:architecture.org::*Storage][Storage]] for scan boundaries.
+
+* Startup or download takes too long
+
+Each download operation hashes all files in visible immediate subdirectories of
+the root. A large collection can take minutes; opening the menu or showing help
+does not trigger the scan. There is currently no persistent hash index. Use a
+smaller collection root if appropriate, bearing in mind that files outside that
+root will not be considered for deduplication.
+
+* Settings or themes do not take effect
+
+Command-line options override saved settings. =--config= selects a different
+settings file, and menu changes must be saved to persist. Invalid settings
+produce an error; inspect the JSON and the allowed values in
+[[file:configuration.org][Configuration]]. Menu colors are limited to headings,
+and are suppressed on redirected output or with =NO_COLOR=. CLON help has
+separate theme controls; see [[file:themes.org][Themes]].

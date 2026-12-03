@@ -1,0 +1,57 @@
+#+TITLE: Decorator — Testing
+#+OPTIONS: toc:2 num:nil
+
+The ASDF test system exercises Decorator without contacting Wallhaven. See
+also: [[file:installation.org][Installation & Build]],
+[[file:architecture.org][Architecture]], [[file:operations.org][Operations]].
+
+* Offline suite
+
+From the checkout root, with Quicklisp available to SBCL:
+
+#+begin_src sh
+sbcl --non-interactive \
+  --eval '(require :asdf)' \
+  --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
+  --eval '(ql:quickload :decorator)' \
+  --eval '(asdf:test-system :decorator)'
+#+end_src
+
+The suite stubs HTTP requests and image downloads. It checks search query
+encoding, credentials, paging and seed parameters, empty and malformed
+responses, duplicate handling, settings persistence and validation, interactive
+editing, desktop theme hints, and configured API filters. It uses temporary
+files under =/tmp= and removes its test directories. A passing run prints
+=Decorator offline tests passed.=.
+
+These tests do not prove live Wallhaven availability, actual desktop theme
+integration, or all CLI argument combinations. They do not set the desktop
+wallpaper.
+
+* Executable smoke checks
+
+#+begin_src sh
+make
+./decorator --help
+./decorator --version
+printf '4\n' | ./decorator --interactive --config /tmp/decorator-check.json
+#+end_src
+
+The scripted menu exits without saving or downloading. A separate temporary
+configuration path prevents an existing personal configuration from influencing
+the menu check. To exercise saving, explicitly choose =3= before =4= and
+inspect the temporary file; remove it when finished.
+
+* Live verification
+
+A live download contacts Wallhaven and writes files. If desired, run it
+explicitly with a disposable collection root and configuration path:
+
+#+begin_src sh
+./decorator --config /tmp/decorator-live-config.json \
+  --directory /tmp/decorator-live --purity 100
+#+end_src
+
+This may download up to one full page of images. Inspect the output and files,
+then remove the disposable directory yourself when finished. A live check
+requires network access and is not part of the offline ASDF test suite.

@@ -1,71 +1,55 @@
-* Decorator
+#+TITLE: Decorator
+#+SUBTITLE: A Common Lisp wallpaper downloader for Wallhaven
 
-Decorator downloads wallpapers using the [[https://wallhaven.cc/help/api][Wallhaven API]]. Images are stored in
-=~/Desktop_pics/YYYYMMDD/=; existing files in visible subdirectories of
-=~/Desktop_pics/=, including =dpool/=, are indexed by SHA-1 to avoid duplicate
-content. The scan occurs when downloading, not when loading the system or
-showing help; large collections can still take time to index.
+=decorator= finds and downloads wallpapers from the [[https://wallhaven.cc/help/api][Wallhaven API]]. Use its
+command-line options for a single page of results, or open its terminal menu to
+configure searches and run downloads. It stores images in dated directories and
+checks their contents against your existing collection.
 
-** Usage
+* TL;DR — Quickstart
+
+Prerequisites: SBCL, Quicklisp, and the source dependencies available to ASDF.
+From the checkout:
 
 #+begin_src sh
-./decorator --interactive            # configuration and download menu
-./decorator --help
-./decorator                         # one random SFW page
+make
+./decorator --interactive        # edit settings, save them, and download
 ./decorator --search 'city +night' --page 2
-./decorator --page 2 --seed abc123
+./decorator --help
 #+end_src
 
-The interactive menu edits the search query, page, random seed, categories,
-purity, sorting, minimum resolution, color, toplist range, output directory,
-interface theme, and CLON help theme. Choose Save to persist settings; edits otherwise apply
-only to the current session. Settings are stored as JSON in
-=$XDG_CONFIG_HOME/decorator/config.json= (default
-=~/.config/decorator/config.json=). Use =--config FILE= to select another
-file; the menu saves to the selected file. Command-line options override
-saved settings for that run. =--help= lists all available options.
+Without =--interactive=, Decorator downloads one page immediately. With no
+search it requests random, safe-for-work wallpapers. The default destination is
+=~/Desktop_pics/YYYYMMDD/=. Set =WALLHAVEN_API_KEY= for authenticated API
+access; no key is needed for the default random search. See
+[[file:docs/installation.org][Installation & Build]] and
+[[file:docs/usage.org][Usage]] for the first run.
 
-Each API page contains at most 24 wallpapers. Random searches print the seed
-returned by Wallhaven, which can be reused for subsequent pages. Search queries
-use Wallhaven's search syntax. With no saved or command-line overrides, a
-search uses toplist sorting, general and people categories, SFW purity (plus
-NSFW when an API key is supplied), minimum 1920x1080, a one-year range, and
-blue (0066cc). Random mode defaults to SFW. Wallhaven requires a key when
-NSFW is explicitly requested. The former undocumented =ai_art_filter= is not
-passed to the API.
+* What you get
 
-Set =WALLHAVEN_API_KEY= in the environment for authenticated searches. It is
-sent in the =X-API-Key= header and is not saved in the configuration or
-printed. Wallhaven provides keys in account settings. HTTP 429 responses are
-retried with bounded backoff; failures in noninteractive mode produce a
-nonzero exit.
+- A line-oriented terminal menu and a CLON command-line interface.
+- Search and random listings with page, seed, category, purity, resolution,
+  color, and sorting controls.
+- JSON configuration with command-line overrides, plus separate terminal and
+  CLON help theme settings.
+- Dated downloads and SHA-1 content checks against existing files.
 
-** Terminal themes
+Decorator downloads files; it does not change your desktop wallpaper.
 
-Set =--ui-theme= to =auto=, =dark=, =light=, or =plain=, or choose it in
-the configuration menu. Auto uses the terminal's =GTK_THEME= or =COLORFGBG=
-when available, GNOME's =gsettings= color-scheme, KDE's =kdeglobals=
-ColorScheme name, and a dark fallback for Rhizome sessions. Unknown or
-unavailable preferences use plain output. This is a light/dark approximation,
-not a full import of desktop or Rhizome theme colors. Color is disabled for
-redirected output and when =NO_COLOR= is set.
+* Documentation
 
-CLON controls help formatting separately. Set its theme in the menu, with
-=--help-theme NAME=, or through CLON directly. =--help-theme= takes priority;
-CLON's own options and environment take priority over the saved menu choice.
-Its =--clon-theme=NAME= and
-=CLON_THEME= select a CLON theme; =--clon-highlight= and =CLON_HIGHLIGHT=
-control help highlighting. Use =--clon-help= for CLON's own options and
-consult CLON's documentation for theme files and its search path.
+The full manual starts at [[file:docs/index.org][=docs/=]]:
 
-** Build and test
+- [[file:docs/introduction.org][Introduction]] — scope and how a run works.
+- [[file:docs/installation.org][Installation & Build]] — dependencies, building, loading, and testing.
+- [[file:docs/usage.org][Usage]] — the menu, command line, searches, and pagination.
+- [[file:docs/configuration.org][Configuration]] — settings, defaults, precedence, and environment variables.
+- [[file:docs/themes.org][Themes]] — desktop detection, terminal colors, and CLON help themes.
+- [[file:docs/architecture.org][Architecture]] — API requests, storage, duplicate checks, and source layout.
+- [[file:docs/operations.org][Operations & Troubleshooting]] — practical checks and failure cases.
+- [[file:docs/testing.org][Testing]] — offline tests and safe verification recipes.
 
-Install SBCL, Quicklisp and buildapp, then run =make=. The Makefile builds a
-standalone executable and creates a Quicklisp manifest. To run the offline
-tests from the repository with Quicklisp loaded:
+* License
 
-#+begin_src lisp
-(push (uiop:getcwd) asdf:*central-registry*)
-(ql:quickload :decorator)
-(asdf:test-system :decorator)
-#+end_src
+The ASDF system identifies the license as the Lisp Lesser General Public
+License (LLGPL).

@@ -1,0 +1,24 @@
+#+TITLE: Decorator — Manual
+#+SUBTITLE: Finding and downloading Wallhaven wallpapers
+#+OPTIONS: toc:2 num:nil
+
+This is the manual for =decorator=. Start with [[file:introduction.org][Introduction]], then
+[[file:installation.org][Installation & Build]] and [[file:usage.org][Usage]]. The
+[[file:../README.org][README]] contains a short quickstart.
+
+* Getting started
+
+- [[file:introduction.org][Introduction]] — purpose, scope, and a typical run.
+- [[file:installation.org][Installation & Build]] — prerequisites, executable, REPL, and first checks.
+- [[file:usage.org][Usage]] — interactive menu, command line, searches, and pagination.
+
+* Reference
+
+- [[file:configuration.org][Configuration]] — settings, command-line options, environment, and defaults.
+- [[file:themes.org][Themes]] — interface colors, desktop detection, and CLON help output.
+- [[file:architecture.org][Architecture]] — API and download flow, storage, and implementation boundaries.
+
+* Operating and developing
+
+- [[file:operations.org][Operations & Troubleshooting]] — errors, recovery, and maintenance.
+- [[file:testing.org][Testing]] — offline suite and verification recipes.

@@ -1,0 +1,36 @@
+#+TITLE: Decorator — Introduction
+#+OPTIONS: toc:2 num:nil
+
+Decorator is a Common Lisp program for collecting wallpaper images from
+Wallhaven. It requests a page of results through Wallhaven's API, downloads the
+image URLs returned by the service, and keeps the images in a dated local
+collection. Its name describes the collection task: the program does not
+apply a wallpaper to GNOME, KDE, Rhizome, or another desktop.
+
+See also: [[file:index.org][Manual]], [[file:usage.org][Usage]],
+[[file:architecture.org][Architecture]].
+
+* A run at a glance
+
+1. Load built-in defaults and, if present, a JSON configuration file.
+2. Apply any command-line settings. With =--interactive=, let the user edit
+   settings, save them, and initiate downloads through the menu.
+3. Request one Wallhaven search page. A blank query defaults to random results;
+   a nonblank query uses the search defaults described in
+   [[file:configuration.org][Configuration]].
+4. Index files in the visible immediate subdirectories of the download root,
+   then download each result to a temporary file and compare its SHA-1 hash.
+5. Retain new images under a directory named for the current date.
+
+* Scope
+
+Decorator downloads one results page per operation. Wallhaven returns at most
+24 results per page. The program reports a random seed when supplied by the API;
+reuse it to page through the same random listing. It does not preview images,
+automatically cycle wallpapers, import desktop color palettes, or maintain a
+persistent hash index. Large collections may take time to scan on each run.
+
+The user is responsible for how downloaded images are used; Wallhaven notes
+that images remain the property of their original owners. See the
+[[https://wallhaven.cc/help/api][Wallhaven API documentation]] for service
+behavior and [[file:operations.org][Operations]] for handling failures.
