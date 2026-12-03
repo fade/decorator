@@ -1,0 +1,67 @@
+#+TITLE: Decorator — Architecture
+#+OPTIONS: toc:2 num:nil
+
+Decorator connects a CLON command-line interface and a line-oriented menu to a
+single-page Wallhaven API client and a local, content-deduplicated store. See
+also: [[file:configuration.org][Configuration]], [[file:operations.org][Operations]],
+[[file:testing.org][Testing]].
+
+* Request and download flow
+
+1. =-main= creates a CLON context, handles help and version, reads the JSON
+   settings file, and applies options. The menu uses the same settings object
+   as noninteractive execution.
+2. =run-download= calls =search-wallpapers=. The client builds encoded query
+   parameters and sends =GET https://wallhaven.cc/api/v1/search=. An optional
+   key is included in the =X-API-Key= header. Yason parses the JSON; the client
+   expects an object with =data= and =meta=.
+3. The client returns the list and metadata, including a seed if present.
+   Decorator scans the selected storage root and computes SHA-1 hashes for
+   existing files in its visible immediate subdirectories.
+4. Each result must supply an alphanumeric ID and an HTTPS image path under
+   =w.wallhaven.cc=. Decorator accepts JPG, JPEG, or PNG path extensions.
+   It downloads to a temporary file in the destination directory and hashes
+   the contents. If already indexed, the temporary file is removed; otherwise
+   it is renamed to =wallhaven-ID.EXT= and the hash is added to the index.
+5. An existing destination filename is skipped. Download errors are reported
+   individually; after processing the page, failures cause an error in
+   noninteractive mode. The menu catches and displays that error.
+
+The in-memory index also catches identical content downloaded earlier in the
+same operation. It is rebuilt for each download operation, rather than being
+persisted. Only visible *immediate subdirectories* of the collection root are
+scanned; files directly in the root and files deeper in nested directories are
+not indexed. This is a content comparison, not a check for visually similar
+images.
+
+* Storage
+
+The default root is =~/Desktop_pics/=; new files are placed in
+=YYYYMMDD/= under that root. A =dpool/= directory, if present, is included in
+the scan like any other visible immediate subdirectory. =--directory= or the
+saved setting changes both the download root and the scan root. Existing files
+are not moved by a run.
+
+* Retry and error boundaries
+
+The API client retries HTTP 429 up to three times, sleeping 2, 4, and 8 seconds
+before subsequent attempts. HTTP 401 gets an authentication-specific error;
+other HTTP failures report their status. Image downloads do not use this API
+retry loop. A failed or duplicate download removes its temporary file during
+normal error unwinding.
+
+* Source map
+
+| File               | Responsibility                                           |
+|--------------------+----------------------------------------------------------|
+| =decorator.asd=    | ASDF systems, dependency order, test operation           |
+| =decorator.lisp=   | API client, hash indexing, and image downloads            |
+| =interface.lisp=   | Settings, desktop hints, menu, CLON synopsis and entry   |
+| =app-utils.lisp=   | Build entry support                                       |
+| =test/tests.lisp=  | Offline regression tests                                  |
+| =Makefile=         | SBCL/buildapp executable build                            |
+
+=config.lisp= is a legacy file and is not a component of the current ASDF
+system. Current settings and runtime state are implemented in the files above.
+The ASDF system's version metadata and the executable's displayed version are
+maintained separately in the current source.

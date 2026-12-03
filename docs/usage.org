@@ -1,0 +1,77 @@
+#+TITLE: Decorator — Usage
+#+OPTIONS: toc:2 num:nil
+
+Decorator has an interactive terminal menu and a noninteractive command line.
+Both use the same settings and download operation. See also:
+[[file:configuration.org][Configuration]], [[file:themes.org][Themes]],
+[[file:operations.org][Operations]].
+
+* Interactive menu
+
+#+begin_src sh
+./decorator --interactive
+# or: ./decorator -i
+#+end_src
+
+The menu is line-oriented: enter a number and press Enter. Select =1= to
+request and download a page, =2= to edit settings, =3= to save settings, or
+=4= / =q= to quit. End-of-file also exits. Download errors are printed in the
+menu and return control to it.
+
+In configuration, choose a numbered field and enter a value. An empty value
+clears the field; an empty selection returns to the main menu. Cleared fields
+use the program's effective defaults where applicable. Edits affect the
+current session immediately. They persist only after choosing Save; that writes
+the entire current settings set, including command-line overrides. The API key
+is supplied separately through the environment and is not stored by the menu.
+
+* Command line
+
+Without =--interactive=, the program immediately downloads one results page.
+Use =--help= for the complete option list and =--clon-help= for CLON's own
+options. Quote queries that contain spaces or shell metacharacters:
+
+#+begin_src sh
+./decorator --search 'city +night -people' --page 2
+./decorator --search 'mountains' --categories 110 --purity 100 \
+  --sorting relevance --atleast 2560x1440
+./decorator --directory "$HOME/Pictures/wallpapers" --page 1
+#+end_src
+
+The directory option sets the collection root; Decorator still places the
+images in a =YYYYMMDD/= subdirectory. Relative directories resolve against the
+current working directory. Changing the root also changes which existing
+subdirectories are scanned for duplicate content.
+
+* Random results and pagination
+
+#+begin_src sh
+./decorator --page 1
+# Use the seed printed by the first request:
+./decorator --page 2 --seed abc123
+#+end_src
+
+A blank or absent query defaults to =sorting=random=. Wallhaven's random seed
+keeps pages in the same random sequence; use the actual six-character seed
+printed by the first request. A page has at most 24 results; duplicate or failed
+downloads can leave fewer new files. A nonblank query defaults to toplist
+sorting; =--sorting= can override it. When searching, Decorator applies its
+minimum-resolution and color defaults even if sorting is changed. See the
+[[file:configuration.org::*Effective search defaults][effective search defaults]].
+
+* Keys and content filters
+
+An unauthenticated default search is SFW. Wallhaven requires a valid API key
+for NSFW content. Set =WALLHAVEN_API_KEY= in the environment, then select
+purity explicitly if desired:
+
+#+begin_src sh
+export WALLHAVEN_API_KEY='your-key'
+./decorator --search 'landscape' --purity 100
+#+end_src
+
+With a key and a nonblank query, the default purity is =101= (SFW and NSFW).
+Random mode defaults to =100= even with a key. Treat the key like a password;
+it is sent in an HTTP header, not stored in Decorator's configuration.
+[[file:configuration.org][Configuration]] explains the bit masks and override
+rules.

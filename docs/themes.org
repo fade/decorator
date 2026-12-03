@@ -1,0 +1,51 @@
+#+TITLE: Decorator — Themes
+#+OPTIONS: toc:2 num:nil
+
+Decorator has two separate theme controls: the menu's heading colors and
+CLON's help formatting. Rhizome is a window manager; it does not need CLON for
+Decorator to use its own CLON integration. See also:
+[[file:configuration.org][Configuration]], [[file:usage.org][Usage]].
+
+* Terminal menu
+
+Choose =auto=, =dark=, =light=, or =plain= through the configuration menu or
+=--ui-theme=. The choice applies to menu headings. It does not recolor the
+whole terminal or change the desktop theme.
+
+With =auto=, Decorator checks these hints in order:
+
+1. =GTK_THEME= containing =dark= selects dark.
+2. The final number in =COLORFGBG= selects dark for 0–6 or light for 7 and
+   above, if it can be parsed.
+3. For GNOME, =gsettings get org.gnome.desktop.interface color-scheme= is
+   checked for =prefer-dark= or =prefer-light=. For KDE/Plasma, Decorator reads
+   the =ColorScheme= name in =kdeglobals= and looks for =dark= or =light=.
+4. A Rhizome desktop falls back to dark. Unknown preferences use plain.
+
+Desktop detection uses =XDG_CURRENT_DESKTOP=. These are light/dark heuristics,
+not a full palette import; Decorator does not query Rhizome's active theme.
+A desktop or terminal that does not expose a recognized hint can use an
+explicit setting. A present =NO_COLOR= or noninteractive output suppresses
+Decorator's menu heading escape sequences, even for an explicit theme.
+
+* CLON help
+
+CLON formats =--help= output and supports its own theme files, search path,
+line width, and highlighting. The menu's =CLON help theme= field persists a
+name or path as =clon-theme=; =--help-theme THEME= selects one for a command.
+For help output, precedence is =--help-theme=, then an explicit
+=--clon-theme= or =CLON_THEME=, then the saved =clon-theme=, then CLON's
+usual default. A saved setting has no effect on =--clon-help=.
+
+#+begin_src sh
+./decorator --help-theme warm --help
+./decorator --clon-theme=warm --clon-highlight=on --help
+./decorator --clon-help
+#+end_src
+
+Theme names must be available on CLON's search path; an explicit path can be
+used instead. CLON's built-in raw formatting is the fallback when a requested
+theme cannot be found. CLON highlighting is independent of the menu's
+=NO_COLOR= handling; use =--clon-highlight=off= or =CLON_HIGHLIGHT=off= when
+needed. Refer to the [[https://www.lrde.epita.fr/~didier/software/lisp/clon.php][CLON project]]
+and =--clon-help= for its full theme mechanism.
