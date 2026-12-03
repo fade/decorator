@@ -9,25 +9,51 @@ showing help; large collections can still take time to index.
 ** Usage
 
 #+begin_src sh
+./decorator --interactive            # configuration and download menu
 ./decorator --help
 ./decorator                         # one random SFW page
 ./decorator --search 'city +night' --page 2
-./decorator --page 2 --seed abc123   # next page of a seeded random search
+./decorator --page 2 --seed abc123
 #+end_src
+
+The interactive menu edits the search query, page, random seed, categories,
+purity, sorting, minimum resolution, color, toplist range, output directory,
+and interface theme. Choose Save to persist settings; edits otherwise apply
+only to the current session. Settings are stored as JSON in
+=$XDG_CONFIG_HOME/decorator/config.json= (default
+=~/.config/decorator/config.json=). Use =--config FILE= to select another
+file; the menu saves to the selected file. Command-line options override
+saved settings for that run. =--help= lists all available options.
 
 Each API page contains at most 24 wallpapers. Random searches print the seed
 returned by Wallhaven, which can be reused for subsequent pages. Search queries
-use Wallhaven's search syntax and its intended toplist sorting, with general
-and people categories, SFW purity (plus NSFW when a key is supplied), minimum
-1920x1080, a one-year
-range, and blue color (0066cc). NSFW requires an API key; searches without a key are SFW. These search filters are currently fixed in the
-program. The former undocumented =ai_art_filter= is not passed to the API.
+use Wallhaven's search syntax. With no saved or command-line overrides, a
+search uses toplist sorting, general and people categories, SFW purity (plus
+NSFW when an API key is supplied), minimum 1920x1080, a one-year range, and
+blue (0066cc). Random mode defaults to SFW. Wallhaven requires a key when
+NSFW is explicitly requested. The former undocumented =ai_art_filter= is not
+passed to the API.
 
 Set =WALLHAVEN_API_KEY= in the environment for authenticated searches. It is
-sent in the =X-API-Key= header and is not printed. Wallhaven provides keys in
-account settings. The API search uses explicit category and purity filters, so
-its settings do not silently change those filters. HTTP 429 responses are
-retried with bounded backoff; failures are reported and produce a nonzero exit.
+sent in the =X-API-Key= header and is not saved in the configuration or
+printed. Wallhaven provides keys in account settings. HTTP 429 responses are
+retried with bounded backoff; failures in noninteractive mode produce a
+nonzero exit.
+
+** Terminal themes
+
+Set =--ui-theme= to =auto=, =dark=, =light=, or =plain=, or choose it in
+the configuration menu. Auto uses the terminal's =GTK_THEME= or =COLORFGBG=
+when available, GNOME's =gsettings= color-scheme, KDE's =kdeglobals=
+ColorScheme name, and a dark fallback for Rhizome sessions. Unknown or
+unavailable preferences use plain output. This is a light/dark approximation,
+not a full import of desktop or Rhizome theme colors. Color is disabled for
+redirected output and when =NO_COLOR= is set.
+
+CLON controls help formatting separately. Its =--clon-theme=NAME= and
+=CLON_THEME= select a CLON theme; =--clon-highlight= and =CLON_HIGHLIGHT=
+control help highlighting. Use =--clon-help= for CLON's own options and
+consult CLON's documentation for theme files and its search path.
 
 ** Build and test
 

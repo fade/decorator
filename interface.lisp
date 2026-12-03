@@ -94,7 +94,8 @@
               ((eq desktop :rhizome) "dark")
               (t "plain")))))
 (defun heading (text mode stream)
-  (let ((code (cond ((equal mode "dark") "1;96") ((equal mode "light") "1;34"))))
+  (let ((code (unless (or (uiop:getenv "NO_COLOR") (not (interactive-stream-p stream)))
+                (cond ((equal mode "dark") "1;96") ((equal mode "light") "1;34")))))
     (if code (format stream "~C[~Am~A~C[0m~%" #\Escape code text #\Escape)
         (format stream "~A~%" text))))
 
@@ -169,9 +170,8 @@
 (defun -main (&optional args)
   (declare (ignore args))
   (make-context)
-  (do-cmdline-options (option name value source)
-    (cond ((member name '("h" "help") :test #'string=) (help) (exit 0))
-          ((member name '("v" "version") :test #'string=) (format t "decorator 0.2.0~%") (exit 0))))
+  (when (getopt :short-name "h") (help) (exit 0))
+  (when (getopt :short-name "v") (format t "decorator 0.2.0~%") (exit 0))
   (handler-case
       (let* ((config (getopt :long-name "config"))
              (*config-path-override* (and config (pathname config)))
