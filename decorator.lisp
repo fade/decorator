@@ -52,8 +52,20 @@
             do (ironclad:update-digest digest buffer :end count)))
     (ironclad:byte-array-to-hex-string (ironclad:produce-digest digest))))
 
+(defun xdg-base-directory (variable fallback)
+  "Return VARIABLE as an absolute directory, or FALLBACK under the user's home."
+  (let ((value (uiop:getenv variable)))
+    (if (and value (plusp (length value)) (uiop:absolute-pathname-p (pathname value)))
+        (uiop:ensure-directory-pathname value)
+        (merge-pathnames fallback (user-homedir-pathname)))))
+
 (defvar *storage-root* nil)
-(defun storage-root () (or *storage-root* (merge-pathnames "Desktop_pics/" (user-homedir-pathname))))
+(defun storage-root ()
+  (or *storage-root*
+      (let ((legacy (merge-pathnames "Desktop_pics/" (user-homedir-pathname))))
+        (if (uiop:directory-exists-p legacy)
+            legacy
+            (merge-pathnames "decorator/wallpapers/" (xdg-base-directory "XDG_DATA_HOME" ".local/share/"))))))
 (defun dated-directory ()
   (merge-pathnames (format nil "~A/" (simple-date-time:YYYYMMDD
                                      (simple-date-time:from-universal-time (get-universal-time))))

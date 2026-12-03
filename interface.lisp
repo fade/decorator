@@ -18,9 +18,8 @@
 (defun config-path ()
   (or *config-path-override*
       (merge-pathnames "decorator/config.json"
-                   (uiop:ensure-directory-pathname
-                    (or (uiop:getenv "XDG_CONFIG_HOME")
-                        (merge-pathnames ".config/" (user-homedir-pathname)))))))
+                       (xdg-base-directory "XDG_CONFIG_HOME" ".config/"))))
+
 (defun default-settings ()
   (let ((table (make-hash-table :test #'equal)))
     (dolist (spec *setting-specs* table) (setf (gethash (first spec) table) (third spec)))))

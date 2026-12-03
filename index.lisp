@@ -1,11 +1,8 @@
 (in-package :decorator)
 
 (defun default-index-path ()
-  (let* ((xdg (uiop:getenv "XDG_DATA_HOME"))
-         (base (if (and xdg (plusp (length xdg)) (uiop:absolute-pathname-p (pathname xdg)))
-                   (uiop:ensure-directory-pathname xdg)
-                   (merge-pathnames ".local/share/" (user-homedir-pathname)))))
-    (merge-pathnames "decorator/images.sqlite3" base)))
+  (merge-pathnames "decorator/images.sqlite3"
+                   (xdg-base-directory "XDG_DATA_HOME" ".local/share/")))
 
 (defmacro with-index ((database path) &body body)
   "Open and serialize an index operation, rolling back on failure."
