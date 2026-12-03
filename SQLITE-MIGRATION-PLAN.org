@@ -1,8 +1,8 @@
 #+TITLE: SQLite image index migration plan
 
 - [X] Create an isolated feature branch and preserve the merged documentation.
-- [ ] Add a versioned SQLite database, configurable path, and root-scoped file and digest index.
-- [ ] Import and reconcile existing collections, hashing new or changed files and removing missing entries.
+- [X] Add a versioned SQLite database, configurable path, and root-scoped file and digest index.
+- [X] Import and reconcile existing collections, hashing new or changed files and removing missing entries.
 - [ ] Use the database for downloads, coordinate concurrent processes, and recover from interruptions.
 - [ ] Add CLI and menu actions for index status, synchronization, and explicit rebuild.
 - [ ] Add meaningful offline tests for persistence, reconciliation, duplicates, roots, failure recovery, and concurrency.
