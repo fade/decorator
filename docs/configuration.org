@@ -9,7 +9,7 @@ and environment variables. See also: [[file:usage.org][Usage]],
 * Configuration file and precedence
 
 Decorator reads =$XDG_CONFIG_HOME/decorator/config.json=, or
-=~/.config/decorator/config.json= when =XDG_CONFIG_HOME= is unset. Use
+=~/.config/decorator/config.json= when =XDG_CONFIG_HOME= is unset, empty, or relative. Use
 =--config FILE= to read another file; Save in the menu writes to that same
 file. A missing file is allowed and uses defaults. A malformed JSON object,
 unknown key, or invalid value causes an error during normal startup.

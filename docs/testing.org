@@ -11,9 +11,10 @@ also: [[file:installation.org][Installation & Build]],
 Run the full offline checks from the checkout root:
 
 #+begin_src sh
-make test           # Zebra plus executable index tests
+make test           # Zebra, executable index, and staged install tests
 make test-unit      # Zebra suite through ASDF
 make test-cli       # build and exercise the executable
+make test-install   # staged user and system installation checks
 make check          # tests plus Org documentation checks
 make check-docs     # local Org links and source-block pairs
 #+end_src
