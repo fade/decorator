@@ -30,11 +30,12 @@ make
 ./decorator --version
 #+end_src
 
-=make= builds a local =buildapp= if needed, writes a Quicklisp manifest, and
+=make= (or =make build=) builds a local =buildapp= if needed, writes a Quicklisp manifest, and
 produces =./decorator=. The executable is not installed into a system directory;
 run it from the checkout or arrange your own installation. Run =make clean= to
 remove the executable, generated manifest, local =buildapp=, and top-level
-FASLs. This removes generated build products.
+FASLs. This removes generated build products. Use =make help= to list build,
+test, and documentation targets; =make check= runs all offline checks.
 
 * Load from a Lisp image
 

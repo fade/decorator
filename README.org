@@ -16,6 +16,7 @@ make
 ./decorator --interactive        # edit settings, save them, and download
 ./decorator --search 'city +night' --page 2
 ./decorator --help
+make check                       # offline tests and documentation checks
 #+end_src
 
 Without =--interactive=, Decorator downloads one page immediately. With no

@@ -8,18 +8,22 @@ also: [[file:installation.org][Installation & Build]],
 
 * Offline suite
 
-Make Zebra and its dependencies visible to ASDF. For the checkout at
-=~/SourceCode/lisp/zebra/=, run from the Decorator checkout root with
-Quicklisp available to SBCL:
+Run the full offline checks from the checkout root:
 
 #+begin_src sh
-sbcl --non-interactive \
-  --eval '(require :asdf)' \
-  --eval '(push (uiop:getcwd) asdf:*central-registry*)' \
-  --eval '(push (merge-pathnames "SourceCode/lisp/zebra/" (user-homedir-pathname)) asdf:*central-registry*)' \
-  --eval '(ql:quickload :decorator)' \
-  --eval '(asdf:test-system :decorator)'
+make test           # Zebra plus executable index tests
+make test-unit      # Zebra suite through ASDF
+make test-cli       # build and exercise the executable
+make check          # tests plus Org documentation checks
+make check-docs     # local Org links and source-block pairs
 #+end_src
+
+The Makefile looks for a sibling =../zebra/= checkout. Override =ZEBRA_DIR=
+if Zebra lives elsewhere, or make Zebra available through the ASDF source
+registry. SBCL, Quicklisp, Zebra's dependencies, and Python 3 are required;
+=SBCL= and =PYTHON= can also be overridden. For direct use in a Lisp image,
+load =:decorator= and call =(asdf:test-system :decorator)= after ensuring
+Zebra is visible to ASDF.
 
 The suite stubs HTTP requests and image downloads and uses a temporary SQLite
 database. It checks search query
