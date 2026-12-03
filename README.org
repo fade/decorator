@@ -18,7 +18,7 @@ showing help; large collections can still take time to index.
 
 The interactive menu edits the search query, page, random seed, categories,
 purity, sorting, minimum resolution, color, toplist range, output directory,
-and interface theme. Choose Save to persist settings; edits otherwise apply
+interface theme, and CLON help theme. Choose Save to persist settings; edits otherwise apply
 only to the current session. Settings are stored as JSON in
 =$XDG_CONFIG_HOME/decorator/config.json= (default
 =~/.config/decorator/config.json=). Use =--config FILE= to select another
@@ -50,7 +50,10 @@ unavailable preferences use plain output. This is a light/dark approximation,
 not a full import of desktop or Rhizome theme colors. Color is disabled for
 redirected output and when =NO_COLOR= is set.
 
-CLON controls help formatting separately. Its =--clon-theme=NAME= and
+CLON controls help formatting separately. Set its theme in the menu, with
+=--help-theme NAME=, or through CLON directly. =--help-theme= takes priority;
+CLON's own options and environment take priority over the saved menu choice.
+Its =--clon-theme=NAME= and
 =CLON_THEME= select a CLON theme; =--clon-highlight= and =CLON_HIGHLIGHT=
 control help highlighting. Use =--clon-help= for CLON's own options and
 consult CLON's documentation for theme files and its search path.
