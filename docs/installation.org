@@ -11,7 +11,8 @@ Decorator from a Lisp image, and a first check. See also:
 - SBCL and Quicklisp, with Quicklisp available to the SBCL user initialization.
 - GNU Make and a working C/Lisp build environment for any native dependencies.
 - ASDF-visible dependencies: Dexador, QURI, Yason, Ironclad,
-  =simple-date-time=, and =net.didierverna.clon=. The executable build also
+  =simple-date-time=, =net.didierverna.clon=, and =sqlite= (cl-sqlite).
+  The SQLite shared library must also be available at runtime. The executable build also
   loads =buildapp= through Quicklisp. The local CLON system must be visible to
   ASDF if it is not available through your Quicklisp installation.
 - Network access to Wallhaven for real searches and downloads.
@@ -53,5 +54,4 @@ unnecessary. The tests are offline; see [[file:testing.org][Testing]].
 
 Start the menu with =./decorator --interactive=. Choose =2= to inspect or edit
 settings, =3= to save, and =1= when ready to download. Choose =4= or =q= to
-exit. Merely opening the menu does not download files. Downloading scans existing
-files and contacts Wallhaven. See [[file:usage.org][Usage]] for details.
+exit. Merely opening the menu does not download files. Downloading synchronizes the persistent index and contacts Wallhaven. See [[file:usage.org][Usage]] for details.

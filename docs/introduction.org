@@ -18,8 +18,8 @@ See also: [[file:index.org][Manual]], [[file:usage.org][Usage]],
 3. Request one Wallhaven search page. A blank query defaults to random results;
    a nonblank query uses the search defaults described in
    [[file:configuration.org][Configuration]].
-4. Index files in the visible immediate subdirectories of the download root,
-   then download each result to a temporary file and compare its SHA-1 hash.
+4. Reconcile the SQLite index with files in visible immediate subdirectories
+   of the download root, then compare each downloaded file's SHA-1 hash.
 5. Retain new images under a directory named for the current date.
 
 * Scope
@@ -27,8 +27,9 @@ See also: [[file:index.org][Manual]], [[file:usage.org][Usage]],
 Decorator downloads one results page per operation. Wallhaven returns at most
 24 results per page. The program reports a random seed when supplied by the API;
 reuse it to page through the same random listing. It does not preview images,
-automatically cycle wallpapers, import desktop color palettes, or maintain a
-persistent hash index. Large collections may take time to scan on each run.
+automatically cycle wallpapers, or import desktop color palettes. The first
+index import hashes the collection;
+later runs enumerate files and reuse hashes when their metadata is unchanged.
 
 The user is responsible for how downloaded images are used; Wallhaven notes
 that images remain the property of their original owners. See the

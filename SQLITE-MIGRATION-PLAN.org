@@ -5,8 +5,8 @@
 - [X] Import and reconcile existing collections, hashing new or changed files and removing missing entries.
 - [X] Use the database for downloads, coordinate concurrent processes, and recover from interruptions.
 - [X] Add CLI and menu actions for index status, synchronization, and explicit rebuild.
-- [ ] Add meaningful offline tests for persistence, reconciliation, duplicates, roots, failure recovery, and concurrency.
-- [ ] Update the Org manual and verify the build, tests, and documented workflows.
+- [X] Add meaningful offline tests for persistence, reconciliation, duplicates, roots, failure recovery, and concurrency.
+- [X] Update the Org manual and verify the build, tests, and documented workflows.
 
 The first import reads every indexed file. Later operations still enumerate the
 same visible immediate subdirectories, but reuse hashes when size and modification

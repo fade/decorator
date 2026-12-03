@@ -45,6 +45,7 @@ Do not put the API key in this file. It is not a supported configuration key.
 | =color=      | =--color=           | Six hexadecimal digits; Wallhaven recognizes a fixed palette |
 | =top-range=  | =--top-range=       | =1d=, =3d=, =1w=, =1M=, =3M=, =6M=, =1y=                |
 | =directory=  | =--directory=       | Collection root; relative paths resolve from current directory |
+| =database=   | =--database=        | SQLite index file; relative paths resolve from current directory |
 | =ui-theme=   | =--ui-theme=        | =auto=, =dark=, =light=, or =plain=                       |
 | =clon-theme= | =--help-theme=      | CLON help theme name or path                              |
 
@@ -55,7 +56,8 @@ necessarily a Wallhaven-supported color; see the [[https://wallhaven.cc/help/api
 for the service's palette.
 
 Other options: =-i= / =--interactive= opens the menu, =--config FILE= selects
-the settings file, =-h= / =--help= prints help, and =-v= / =--version= prints
+the settings file, =--index-status=, =--index-sync= and =--index-rebuild=
+manage the index, =-h= / =--help= prints help, and =-v= / =--version= prints
 the program version. CLON also has its own =--clon-*= options; use
 =--clon-help= to see them.
 
@@ -83,6 +85,7 @@ NSFW requires a valid key.
 |---------------------+-----------------------------------------------------------|
 | =WALLHAVEN_API_KEY= | Optional API key, sent as =X-API-Key=                     |
 | =XDG_CONFIG_HOME=   | Base for Decorator settings and KDE =kdeglobals=           |
+| =XDG_DATA_HOME=     | Base for the default SQLite image index                    |
 | =XDG_CURRENT_DESKTOP= | Detect GNOME, KDE/Plasma, or Rhizome for terminal colors |
 | =GTK_THEME=         | An auto-theme name containing =dark= selects dark         |
 | =COLORFGBG=         | Terminal background color hint for auto theme             |

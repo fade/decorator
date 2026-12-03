@@ -16,8 +16,8 @@ also: [[file:configuration.org][Configuration]], [[file:operations.org][Operatio
    key is included in the =X-API-Key= header. Yason parses the JSON; the client
    expects an object with =data= and =meta=.
 3. The client returns the list and metadata, including a seed if present.
-   Decorator scans the selected storage root and computes SHA-1 hashes for
-   existing files in its visible immediate subdirectories.
+   Decorator reconciles the selected storage root with its SQLite index,
+   hashing new and changed files in visible immediate subdirectories.
 4. Each result must supply an alphanumeric ID and an HTTPS image path under
    =w.wallhaven.cc=. Decorator accepts JPG, JPEG, or PNG path extensions.
    It downloads to a temporary file in the destination directory and hashes
@@ -27,12 +27,11 @@ also: [[file:configuration.org][Configuration]], [[file:operations.org][Operatio
    individually; after processing the page, failures cause an error in
    noninteractive mode. The menu catches and displays that error.
 
-The in-memory index also catches identical content downloaded earlier in the
-same operation. It is rebuilt for each download operation, rather than being
-persisted. Only visible *immediate subdirectories* of the collection root are
-scanned; files directly in the root and files deeper in nested directories are
-not indexed. This is a content comparison, not a check for visually similar
-images.
+The SQLite index catches identical content downloaded earlier in the same
+operation or previous operations. Reconciliation enumerates visible immediate
+subdirectories, reuses hashes when size and modification time match, and removes
+missing paths. Files directly in the root and deeper nested files are excluded.
+See [[file:image-index.org][Image index]] for locking and recovery details.
 
 * Storage
 
@@ -55,7 +54,8 @@ normal error unwinding.
 | File               | Responsibility                                           |
 |--------------------+----------------------------------------------------------|
 | =decorator.asd=    | ASDF systems, dependency order, test operation           |
-| =decorator.lisp=   | API client, hash indexing, and image downloads            |
+| =decorator.lisp=   | API client, hashing, and image downloads                  |
+| =index.lisp=       | SQLite schema, transactions, and incremental reconciliation |
 | =interface.lisp=   | Settings, desktop hints, menu, CLON synopsis and entry   |
 | =app-utils.lisp=   | Build entry support                                       |
 | =test/tests.lisp=  | Offline regression tests                                  |

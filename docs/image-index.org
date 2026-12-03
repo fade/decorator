@@ -1,0 +1,60 @@
+#+TITLE: Decorator — Image Index
+#+OPTIONS: toc:2 num:nil
+
+Decorator stores SHA-1 hashes in SQLite so it need not reread unchanged images
+on each download. The database is created on the first index operation. See
+also: [[file:configuration.org][Configuration]], [[file:usage.org][Usage]],
+[[file:architecture.org][Architecture]], [[file:operations.org][Operations]].
+
+* Location and scope
+
+The default path is =$XDG_DATA_HOME/decorator/images.sqlite3=. If
+=XDG_DATA_HOME= is unset, empty, or relative, Decorator uses
+=~/.local/share/decorator/images.sqlite3=. Set =--database FILE= or the saved
+=database= setting to use another path; a relative override is relative to
+the current working directory. Keep the index outside the indexed collection.
+SQLite's shared library is required at runtime.
+
+A database can hold multiple collection roots. Decorator canonicalizes each
+root and looks up duplicates only within that root. The scan includes files in
+visible immediate subdirectories of the root, including =dpool= and dated
+folders. Root-level files, hidden directories, and deeper subdirectories are
+not scanned. A changed =--directory= selects a different collection.
+
+* Synchronization and rebuilding
+
+#+begin_src sh
+./decorator --index-status
+./decorator --index-sync
+./decorator --index-rebuild
+#+end_src
+
+Status prints the database path, collection root, and stored file count without
+scanning the collection. Sync visits the collection and hashes new files or
+files whose size or modification time differs from the index; missing paths are
+removed. A normal download performs this sync automatically before processing
+results. Rebuild deletes the selected root's records and rehashes its files.
+The menu offers the same actions. The first sync necessarily hashes every file.
+
+Size and modification time are a practical shortcut, not proof of unchanged
+content. A change that preserves both can leave a stale hash; rebuild explicitly
+after such changes. A new download is always hashed before it is accepted. The
+index does not detect visually similar images with different bytes.
+
+* Locking and recovery
+
+An operation takes a SQLite write transaction for the selected database,
+including the collection sync and downloads. Other Decorator processes using
+the same database wait up to 60 seconds for the lock, then report a database
+error. Use the same database for concurrent operations on the same collection;
+separate databases cannot coordinate with one another. External programs that
+modify the collection do not take this lock.
+
+The database transaction rolls back if the operation fails. Files already moved
+into the collection can remain on disk after an interruption or rollback; the
+next sync finds and indexes them. Missing files are removed from the index at
+sync. Temporary downloads are cleaned up on normal error unwinding; an abrupt
+process termination can leave a temporary file, which may need manual removal.
+Do not delete or modify the database while Decorator is running. To recover
+from a corrupt or lost index, stop Decorator, move the database aside, and run
+=--index-rebuild=; this rehashes the collection without deleting wallpapers.

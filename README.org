@@ -32,7 +32,7 @@ access; no key is needed for the default random search. See
   color, and sorting controls.
 - JSON configuration with command-line overrides, plus separate terminal and
   CLON help theme settings.
-- Dated downloads and SHA-1 content checks against existing files.
+- Dated downloads and a persistent SQLite index for SHA-1 duplicate checks.
 
 Decorator downloads files; it does not change your desktop wallpaper.
 
@@ -46,6 +46,7 @@ The full manual starts at [[file:docs/index.org][=docs/=]]:
 - [[file:docs/configuration.org][Configuration]] — settings, defaults, precedence, and environment variables.
 - [[file:docs/themes.org][Themes]] — desktop detection, terminal colors, and CLON help themes.
 - [[file:docs/architecture.org][Architecture]] — API requests, storage, duplicate checks, and source layout.
+- [[file:docs/image-index.org][Image index]] — database location, synchronization, and recovery.
 - [[file:docs/operations.org][Operations & Troubleshooting]] — practical checks and failure cases.
 - [[file:docs/testing.org][Testing]] — offline tests and safe verification recipes.
 
