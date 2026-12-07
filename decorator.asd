@@ -2,7 +2,7 @@
   :description "Download wallpapers from the Wallhaven API."
   :author "Brian O'Reilly <fade@deepsky.com>"
   :license "Lisp Lesser General Public License."
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:dexador #:quri #:yason #:ironclad #:simple-date-time
                #:net.didierverna.clon #:sqlite)

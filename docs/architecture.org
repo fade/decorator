@@ -65,5 +65,7 @@ normal error unwinding.
 
 =config.lisp= is a legacy file and is not a component of the current ASDF
 system. Current settings and runtime state are implemented in the files above.
-The ASDF system's version metadata and the executable's displayed version are
-maintained separately in the current source.
+The executable captures the ASDF system version, Git revision, and UTC build
+time during the build. It reports them alongside the SBCL version with
+=--version=. The revision has a =-dirty= suffix when tracked files had changes
+at build time, or is =unknown= when Git metadata is unavailable.

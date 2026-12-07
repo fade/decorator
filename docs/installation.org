@@ -33,7 +33,10 @@ make
 =make= (or =make build=) builds a local =buildapp= if needed, writes a
 Quicklisp manifest, and produces =./decorator=. Use =make help= to list
 targets and =make check= to run the offline checks. =make clean= removes
-generated build products.
+generated build products. =--version= reports the ASDF version, SBCL version,
+Git revision, and UTC build time captured in the executable. A =-dirty= suffix
+indicates tracked changes at build time; without Git metadata the revision is
+=unknown=. Run =make clean && make= to refresh metadata for a new build.
 
 * Install for one user
 

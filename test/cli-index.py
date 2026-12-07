@@ -1,5 +1,6 @@
 """Offline executable checks for XDG storage, reconciliation and SQLite locking."""
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -7,6 +8,16 @@ import tempfile
 import time
 
 executable = Path(__file__).resolve().parent.parent / "decorator"
+short_version = subprocess.run([str(executable), "-v"], text=True, capture_output=True,
+                               check=True, timeout=20).stdout
+long_version = subprocess.run([str(executable), "--version"], text=True, capture_output=True,
+                              check=True, timeout=20).stdout
+assert short_version == long_version
+assert re.search(r"^decorator \S+$", short_version, re.MULTILINE)
+assert re.search(r"^SBCL: \S+", short_version, re.MULTILINE)
+assert re.search(r"^Git: (?:[0-9a-f]{40,64}(?:-dirty)?|unknown)$", short_version, re.MULTILINE)
+assert re.search(r"^Built: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", short_version, re.MULTILINE)
+
 with tempfile.TemporaryDirectory(prefix="decorator-cli-index-") as tmp:
     base = Path(tmp)
     root = base / "pictures"

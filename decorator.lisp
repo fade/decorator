@@ -3,6 +3,37 @@
   (:export :-main))
 (in-package :decorator)
 
+;; Filled by the executable build; ordinary ASDF loads retain explicit fallbacks.
+(defvar *build-revision* "unknown")
+(defvar *build-date* "unknown")
+(defvar *build-version* nil)
+
+(defun capture-build-metadata ()
+  "Capture source revision and UTC timestamp before saving the executable."
+  (let* ((root (asdf:system-source-directory :decorator))
+         (git-present (probe-file (merge-pathnames ".git" root))))
+    (setf *build-version* (asdf:component-version (asdf:find-system :decorator))
+          *build-revision*
+          (if git-present
+              (handler-case
+                  (let* ((revision (string-trim '(#\Newline #\Return)
+                                    (uiop:run-program (list "git" "-C" (namestring root) "rev-parse" "HEAD")
+                                                      :output :string :error-output nil)))
+                         (changes (uiop:run-program (list "git" "-C" (namestring root) "status" "--porcelain" "--untracked-files=no")
+                                                    :output :string :error-output nil)))
+                    (concatenate 'string revision (if (plusp (length changes)) "-dirty" "")))
+                (error () "unknown"))
+              "unknown"))
+    (multiple-value-bind (second minute hour day month year)
+        (decode-universal-time (get-universal-time) 0)
+      (setf *build-date* (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ"
+                                 year month day hour minute second)))))
+
+(defun print-version (&optional (stream *standard-output*))
+  (format stream "decorator ~A~%SBCL: ~A~%Git: ~A~%Built: ~A~%"
+          (or *build-version* (asdf:component-version (asdf:find-system :decorator)))
+          (lisp-implementation-version) *build-revision* *build-date*))
+
 (defparameter *api-url* "https://wallhaven.cc/api/v1/search")
 (defvar *api-request* #'dex:get)
 (defvar *download-request* #'dex:fetch)

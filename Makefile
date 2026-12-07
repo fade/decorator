@@ -28,6 +28,7 @@ $(OUT): buildapp $(LISP_SOURCES) quicklisp-manifest.txt
 		--eval '(push "$(ROOT_DIR)" asdf:*central-registry*)' \
 		--load-system $(PACKAGE) \
 		--eval '($(PACKAGEUTILS)::internal-disable-debugger)' \
+		--eval '($(PACKAGE)::capture-build-metadata)' \
 		--compress-core --output $(OUT) --entry $(PACKAGE):$(ENTRY)
 
 quicklisp-manifest.txt: decorator.asd

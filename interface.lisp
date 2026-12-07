@@ -216,7 +216,7 @@
            (theme (or explicit-theme (unless clon-explicit saved))))
       (if theme (help :theme theme) (help)))
     (exit 0))
-  (when (getopt :short-name "v") (format t "decorator 0.2.0~%") (exit 0))
+  (when (getopt :short-name "v") (print-version) (exit 0))
   (handler-case
       (let* ((config (getopt :long-name "config"))
              (*config-path-override* (and config (pathname config)))
