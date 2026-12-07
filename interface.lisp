@@ -128,6 +128,7 @@
                            :sorting (gethash "sorting" settings) :atleast (gethash "atleast" settings)
                            :color (gethash "color" settings) :top-range (gethash "top-range" settings))
       (when (gethash "seed" meta) (format t "Random seed: ~A~%" (gethash "seed" meta)))
+      (when (null results) (format t "No wallpapers matched the search.~%"))
       (let ((failures 0))
         (with-index (db (settings-database settings))
           (let* ((root (canonical-root *storage-root*))

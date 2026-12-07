@@ -33,21 +33,21 @@ Do not put the API key in this file. It is not a supported configuration key.
 
 * Settings and options
 
-| JSON key     | CLI option          | Meaning / allowed values                                  |
-|--------------+---------------------+-----------------------------------------------------------|
-| =query=      | =-s=, =--search=    | Wallhaven query; blank or null selects random defaults     |
-| =page=       | =-p=, =--page=      | Positive integer as a string; default =1=                  |
-| =seed=       | =--seed=            | Six alphanumeric characters for random pagination         |
-| =categories= | =--categories=      | Three binary digits, at least one =1=                     |
-| =purity=     | =--purity=          | Three binary digits, at least one =1=                     |
-| =sorting=    | =--sorting=         | =random=, =toplist=, =relevance=, =date_added=, =views=, =favorites= |
-| =atleast=    | =--atleast=         | Minimum resolution, e.g. =1920x1080=                      |
-| =color=      | =--color=           | Six hexadecimal digits; Wallhaven recognizes a fixed palette |
-| =top-range=  | =--top-range=       | =1d=, =3d=, =1w=, =1M=, =3M=, =6M=, =1y=                |
-| =directory=  | =--directory=       | Collection root; relative paths resolve from current directory |
-| =database=   | =--database=        | SQLite index file; relative paths resolve from current directory |
-| =ui-theme=   | =--ui-theme=        | =auto=, =dark=, =light=, or =plain=                       |
-| =clon-theme= | =--help-theme=      | CLON help theme name or path                              |
+| JSON key   | CLI option   | Meaning / allowed values                                         |
+|------------+--------------+------------------------------------------------------------------|
+| =query=      | =-s=, =--search= | Wallhaven query; blank or null selects random defaults           |
+| =page=       | =-p=, =--page=   | Positive integer as a string; default =1=                          |
+| =seed=       | =--seed=       | Six alphanumeric characters for random pagination                |
+| =categories= | =--categories= | Three binary digits, at least one =1=                              |
+| =purity=     | =--purity=     | Three binary digits, at least one =1=                              |
+| =sorting=    | =--sorting=    | =random=, =toplist=, =relevance=, =date_added=, =views=, =favorites=         |
+| =atleast=    | =--atleast=    | Minimum resolution, e.g. =1920x1080=                               |
+| =color=      | =--color=      | Six hexadecimal digits; Wallhaven recognizes a fixed palette     |
+| =top-range=  | =--top-range=  | =1d=, =3d=, =1w=, =1M=, =3M=, =6M=, =1y=                                       |
+| =directory=  | =--directory=  | Collection root; relative paths resolve from current directory   |
+| =database=   | =--database=   | SQLite index file; relative paths resolve from current directory |
+| =ui-theme=   | =--ui-theme=   | =auto=, =dark=, =light=, or =plain=                                      |
+| =clon-theme= | =--help-theme= | CLON help theme name or path                                     |
 
 The category bits select general, anime, and people, in that order. Purity bits
 select SFW, sketchy, and NSFW. For example =categories=101= selects general
@@ -63,37 +63,36 @@ the program version. CLON also has its own =--clon-*= options; use
 
 * Effective search defaults
 
-| Setting       | Blank query / random mode | Nonblank query / search mode        |
-|---------------+---------------------------+-------------------------------------|
-| Categories    | =111=                     | =101=                               |
-| Purity        | =100=                     | =100= without key; =101= with key    |
-| Sorting       | =random=                  | =toplist=                           |
-| Minimum size  | no filter                 | =1920x1080=                         |
-| Color         | no filter                 | =0066cc=                            |
-| Toplist range | =1y= when toplist chosen  | =1y= when toplist chosen            |
-| Page          | =1=                       | =1=                                 |
+| Setting       | Blank query / random mode | Nonblank query / search mode  |
+|---------------+---------------------------+-------------------------------|
+| Categories    | =111=                       | =111=                           |
+| Purity        | =100=                       | =100= without key; =101= with key |
+| Sorting       | =random=                    | =toplist=                       |
+| Minimum size  | no filter                 | no filter                     |
+| Color         | no filter                 | no filter                     |
+| Toplist range | =1y= when toplist chosen    | =1y= when toplist chosen        |
+| Page          | =1=                         | =1=                             |
 
-Configured values override these defaults. The default minimum size and color
-are still applied to a nonblank search when their fields are cleared; the
-current interface has no separate switch to omit those two filters in search
-mode. =top-range= is sent only for toplist sorting. Explicitly selecting
+Configured values override these defaults. Minimum size and color filters are
+sent only when explicitly configured. =top-range= is sent only for toplist
+sorting. Explicitly selecting
 NSFW requires a valid key.
 
 * Environment
 
-| Variable            | Use                                                       |
-|---------------------+-----------------------------------------------------------|
-| =WALLHAVEN_API_KEY= | Optional API key, sent as =X-API-Key=                     |
-| =XDG_CONFIG_HOME=   | Base for Decorator settings and KDE =kdeglobals=           |
-| =XDG_DATA_HOME=     | Base for the default SQLite image index                    |
+| Variable            | Use                                                      |
+|---------------------+----------------------------------------------------------|
+| =WALLHAVEN_API_KEY=   | Optional API key, sent as =X-API-Key=                      |
+| =XDG_CONFIG_HOME=     | Base for Decorator settings and KDE =kdeglobals=           |
+| =XDG_DATA_HOME=       | Base for the default SQLite image index                  |
 | =XDG_CURRENT_DESKTOP= | Detect GNOME, KDE/Plasma, or Rhizome for terminal colors |
-| =GTK_THEME=         | An auto-theme name containing =dark= selects dark         |
-| =COLORFGBG=         | Terminal background color hint for auto theme             |
-| =NO_COLOR=          | Presence disables Decorator menu heading colors           |
-| =CLON_THEME=        | CLON's help theme selection                               |
-| =CLON_HIGHLIGHT=    | CLON help highlighting mode                               |
-| =CLON_SEARCH_PATH=  | CLON theme search path                                    |
-| =CLON_LINE_WIDTH=   | CLON help line width                                      |
+| =GTK_THEME=           | An auto-theme name containing =dark= selects dark          |
+| =COLORFGBG=           | Terminal background color hint for auto theme            |
+| =NO_COLOR=            | Presence disables Decorator menu heading colors          |
+| =CLON_THEME=          | CLON's help theme selection                              |
+| =CLON_HIGHLIGHT=      | CLON help highlighting mode                              |
+| =CLON_SEARCH_PATH=    | CLON theme search path                                   |
+| =CLON_LINE_WIDTH=     | CLON help line width                                     |
 
 See [[file:themes.org][Themes]] for selection order and limitations. CLON's
 own help lists its full built-in controls.

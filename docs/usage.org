@@ -69,8 +69,8 @@ A blank or absent query defaults to =sorting=random=. Wallhaven's random seed
 keeps pages in the same random sequence; use the actual six-character seed
 printed by the first request. A page has at most 24 results; duplicate or failed
 downloads can leave fewer new files. A nonblank query defaults to toplist
-sorting; =--sorting= can override it. When searching, Decorator applies its
-minimum-resolution and color defaults even if sorting is changed. See the
+sorting; =--sorting= can override it. Minimum-resolution and color filters
+are applied only when configured. See the
 [[file:configuration.org::*Effective search defaults][effective search defaults]].
 
 * Keys and content filters

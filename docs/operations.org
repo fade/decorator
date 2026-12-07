@@ -21,9 +21,8 @@ does not persist menu edits.
 * A search returns no images
 
 Check the query, page, and filters in the menu or command-line options. Search
-mode defaults to a blue color and minimum =1920x1080=, categories =101=, and
-toplist sorting. These can produce a narrow result set. Change the filters or
-try random mode; see [[file:configuration.org::*Effective search defaults][effective search defaults]].
+mode defaults to all categories and toplist sorting. Configured filters can
+narrow the result set; clear or broaden them, or try random mode; see [[file:configuration.org::*Effective search defaults][effective search defaults]].
 A successful search with an empty result list has nothing to download.
 
 * HTTP 401

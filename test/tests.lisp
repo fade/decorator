@@ -20,6 +20,9 @@
       (zebra:true (search "%26" seen-url) "query ampersand encoded")
       (zebra:true (search "page=2" seen-url) "page passed")
       (zebra:true (search "sorting=toplist" seen-url) "toplist passed")
+      (zebra:true (search "categories=111" seen-url) "all categories searched by default")
+      (zebra:true (not (search "atleast=" seen-url)) "no implicit minimum resolution")
+      (zebra:true (not (search "colors=" seen-url)) "no implicit color filter")
       (zebra:true (equal (cdr (assoc "X-API-Key" seen-headers :test #'equal)) "secret") "key header")
       (zebra:true (not (search "secret" seen-url)) "key absent from URL"))
     (decorator::search-wallpapers :page 3 :seed "abc123" :key nil)
@@ -92,10 +95,11 @@
   (let* ((url nil)
         (decorator::*api-request* (lambda (uri &rest args) (declare (ignore args))
                                    (setf url uri) "{\"data\":[],\"meta\":{}}")))
-    (decorator::search-wallpapers :query "city" :categories "110" :sorting "relevance" :color "ff0000" :key nil)
+    (decorator::search-wallpapers :query "city" :categories "110" :sorting "relevance" :color "ff6600" :atleast "2560x1440" :key nil)
     (zebra:true (search "categories=110" url) "configured categories")
     (zebra:true (search "sorting=relevance" url) "configured sorting")
-    (zebra:true (search "colors=ff0000" url) "configured color")))
+    (zebra:true (search "colors=ff6600" url) "configured color")
+    (zebra:true (search "atleast=2560x1440" url) "configured minimum resolution")))
 
 (zebra:define-test persistent-index-reconciliation
   (let* ((dir (merge-pathnames (format nil "decorator-index-~A/" (get-universal-time)) #P"/tmp/"))
